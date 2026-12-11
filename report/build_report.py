@@ -1,0 +1,413 @@
+"""PS-07 study report: one PDF in the order of SUCF Program Directive 26-2 (executive summary, short circuit,
+coordination, arc flash, one-line), followed by the load-flow study (PS-05) and the hand-check summary (PS-06).
+
+Inputs
+  model/system.py                       study basis and assumptions
+  calcs/out/*.csv                       hand-check results (independent network model)
+  easypower/*_easypower.csv             EasyPower results, same columns, used in place of the hand results when present
+  easypower/one-line.pdf                EasyPower one-line export (PS-01), merged at the end when present
+  tcc/PS-03_TCC_*.pdf                   time-current plots, merged into the coordination section
+  arc-flash/PS-04_*                     worst-case table, mitigation and labels
+
+Output: report/PS-07_Study_Report.pdf
+
+Portfolio study of a fictional system. Not a sealed engineering study.
+"""
+import csv
+import datetime
+import glob
+import io
+import os
+import sys
+
+from pypdf import PdfReader, PdfWriter
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.pdfgen import canvas as rl_canvas
+from reportlab.platypus import (PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle, KeepTogether)
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+sys.path.insert(0, os.path.join(ROOT, "model"))
+import system as S  # noqa: E402
+
+NOTE = "Portfolio study of a fictional system. Not a sealed engineering study."
+TITLE = "Campus Science Building Power System Study"
+DATE = os.environ.get("STUDY_DATE", datetime.date.today().strftime("%B %d, %Y").replace(" 0", " "))
+AUTHOR = "K. Fahrier"
+
+ss = getSampleStyleSheet()
+H1 = ParagraphStyle("H1", parent=ss["Heading1"], fontSize=15, spaceAfter=6, textColor=colors.HexColor("#1F4E79"))
+H2 = ParagraphStyle("H2", parent=ss["Heading2"], fontSize=11.5, spaceBefore=8, spaceAfter=4,
+                    textColor=colors.HexColor("#1F4E79"))
+B = ParagraphStyle("B", parent=ss["BodyText"], fontSize=9.2, leading=12.2, spaceAfter=5)
+SM = ParagraphStyle("SM", parent=B, fontSize=7.6, leading=9.4)
+CELL = ParagraphStyle("CELL", parent=B, fontSize=7.2, leading=8.6, spaceAfter=0)
+CELLB = ParagraphStyle("CELLB", parent=CELL, fontName="Helvetica-Bold", textColor=colors.white)
+
+
+def rd(path):
+    with open(path) as f:
+        return list(csv.DictReader(f))
+
+
+def results(name):
+    """EasyPower results when exported, else the hand-check results."""
+    ep = os.path.join(ROOT, "easypower", name.replace(".csv", "_easypower.csv"))
+    if os.path.exists(ep):
+        return rd(ep), "EasyPower"
+    return rd(os.path.join(ROOT, "calcs", "out", name)), "hand-check model"
+
+
+def table(header, rows, widths, zebra=True, flag_col=None):
+    data = [[Paragraph(str(h), CELLB) for h in header]]
+    for r in rows:
+        data.append([Paragraph(str(v), CELL) for v in r])
+    t = Table(data, colWidths=[w * inch for w in widths], repeatRows=1)
+    st = [("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1F4E79")),
+          ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#9FB3C8")),
+          ("VALIGN", (0, 0), (-1, -1), "TOP"),
+          ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5)]
+    if zebra:
+        for i in range(2, len(data), 2):
+            st.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#F2F6FA")))
+    if flag_col is not None:
+        for i, r in enumerate(rows, start=1):
+            v = str(r[flag_col])
+            if v.startswith("FAIL") or v.startswith("NOT"):
+                st.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#F8D7DA")))
+            elif v.startswith("overlap") or v.startswith("REVIEW"):
+                st.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#FFF3CD")))
+    t.setStyle(TableStyle(st))
+    return t
+
+
+def footer(c, doc):
+    c.saveState()
+    c.setFont("Helvetica", 7)
+    c.setFillColor(colors.HexColor("#555555"))
+    c.drawString(0.6 * inch, 0.45 * inch, NOTE)
+    c.drawRightString(7.9 * inch, 0.45 * inch, f"PS-07  {TITLE}  |  page {doc.page}")
+    c.restoreState()
+
+
+def stamp_pdf(src, label):
+    """Return pages of an external PDF with the portfolio note stamped at the bottom."""
+    out = []
+    r = PdfReader(src)
+    for p in r.pages:
+        w, h = float(p.mediabox.width), float(p.mediabox.height)
+        buf = io.BytesIO()
+        c = rl_canvas.Canvas(buf, pagesize=(w, h))
+        c.setFont("Helvetica", 7)
+        c.setFillColor(colors.HexColor("#555555"))
+        c.drawString(0.4 * inch, 0.2 * inch, f"{NOTE}  {label}")
+        c.save()
+        buf.seek(0)
+        p.merge_page(PdfReader(buf).pages[0])
+        out.append(p)
+    return out
+
+
+def f1(x):
+    return f"{float(x):.1f}"
+
+
+def build_story():
+    sc, sc_src = results("short_circuit.csv")
+    af, af_src = results("arc_flash.csv")
+    afm, _ = results("arc_flash_maintenance.csv")
+    lfb = rd(os.path.join(ROOT, "calcs", "out", "load_flow_buses.csv"))
+    lfr = rd(os.path.join(ROOT, "calcs", "out", "load_flow_branches.csv"))
+    ms = rd(os.path.join(ROOT, "calcs", "out", "motor_start.csv"))
+    co = rd(os.path.join(ROOT, "tcc", "coordination.csv"))
+    st = rd(os.path.join(ROOT, "tcc", "settings.csv"))
+    wc = rd(os.path.join(ROOT, "arc-flash", "PS-04_Arc_Flash_Worst_Case.csv"))
+    mit = rd(os.path.join(ROOT, "arc-flash", "PS-04_Mitigation.csv"))
+    cp = rd(os.path.join(ROOT, "calcs", "out", "conductor_protection.csv"))
+    ep_present = sc_src == "EasyPower"
+
+    s = []
+    # ---------------- cover
+    s += [Spacer(1, 1.6 * inch),
+          Paragraph(TITLE, ParagraphStyle("T", parent=H1, fontSize=22, alignment=TA_CENTER, leading=27)),
+          Spacer(1, 0.15 * inch),
+          Paragraph("Short-circuit, protective device coordination, arc-flash and load-flow study",
+                    ParagraphStyle("ST", parent=B, fontSize=12, alignment=TA_CENTER)),
+          Paragraph("Reported in the order of SUCF Program Directive 26-2 (June 2022)",
+                    ParagraphStyle("ST2", parent=B, fontSize=10, alignment=TA_CENTER, textColor=colors.HexColor("#555555"))),
+          Spacer(1, 0.6 * inch),
+          Paragraph(f"Fictional four-story science building, fictional State campus, upstate New York<br/>"
+                    f"13.2 kV campus service, 2,000 kVA transformer, 480Y/277 V and 208Y/120 V, 500 kW standby generator<br/><br/>"
+                    f"Prepared by {AUTHOR} &nbsp;|&nbsp; {DATE} &nbsp;|&nbsp; Revision 0",
+                    ParagraphStyle("C", parent=B, alignment=TA_CENTER)),
+          Spacer(1, 1.2 * inch),
+          Paragraph(f"<b>{NOTE}</b> This is self-directed study work. It is not engineering experience, it is not "
+                    "sealed, and no real facility should use its numbers. SUCF 26-2 and Onondaga County's standard both "
+                    "require a licensed professional engineer to perform the study.",
+                    ParagraphStyle("W", parent=B, alignment=TA_CENTER, textColor=colors.HexColor("#C00000"))),
+          Spacer(1, 0.2 * inch),
+          Paragraph(("Results source: EasyPower (learning license), checked against an independent per-unit hand "
+                     "model (PS-06)." if ep_present else
+                     "Results source in this revision: the independent per-unit hand model (PS-06). The EasyPower "
+                     "results replace these tables when the EasyPower model is run; PS-06 records the comparison."),
+                    ParagraphStyle("R", parent=SM, alignment=TA_CENTER)),
+          PageBreak()]
+
+    # ---------------- executive summary
+    s.append(Paragraph("1. Executive summary", H1))
+    msg = {r["scenario"]: r for r in sc if r["bus"] == "MSG-1"}
+    fails = [r for r in sc if r["check"] != "ok"]
+    t1 = [r for r in lfr if r["branch"] == "T-1" and r["scenario"] == "S1-MAX"][0]
+    g1 = [r for r in lfr if r["branch"] == "C-G1" and r["scenario"] == "S3-GEN"]
+    g1_kva = float(g1[0]["kva"]) if g1 else 0
+    vmin = min(lfb, key=lambda r: float(r["v_pu"]))
+    sef = max((r for r in ms if r["motor"] == "SEF-1"), key=lambda r: float(r["dip_pct"]))
+    sef_g = [r for r in ms if r["motor"] == "SEF-1" and r["bus"] == "G-1"][0]
+    p1 = [r for r in ms if r["motor"] == "P-1" and r["bus"] == "MSG-1"][0]
+    worst = max(wc, key=lambda r: float(r["ie_cal_cm2"]))
+    hi = [r for r in wc if float(r["ie_cal_cm2"]) >= 8.0]
+    req = [r for r in co if r["requirement"].startswith("NEC")]
+    req_ok = [r for r in req if r["result"].startswith("selective")]
+    req_tab = [r for r in req if r["result"].startswith("overlap")]
+    bullets = [
+        f"<b>Equipment duty.</b> The maximum three-phase fault at MSG-1 is {f1(msg['S1-MAX']['i3_sym_ka'])} kA "
+        f"(X/R {msg['S1-MAX']['xr']}), {f1(msg['S1-MAX']['duty_ka_adj'])} kA after the asymmetry adjustment for the "
+        "power-breaker test X/R. That exceeds a 42 kA rating, so MSG-1, DP-1, MCC-1 and the 480 V feeders are specified at 65 kA. "
+        + ("Every other bus is within its rating except: " + "; ".join(
+            f"{r['bus']} ({r['scenario']}) {f1(r['duty_ka_adj'])} kA on a {f1(r['rating_ka'])} kA rating" for r in fails)
+           + ". Recommendation: raise the RP-1 panel to 22 kA (or 14 kA fully rated) or lengthen C-RP1. "
+           if fails else "Every bus is within its rating. "),
+        f"<b>Coordination.</b> 52-F is set above the T-1 fuses (pickup 400 A, EI, TD 5, instantaneous 4,000 A); "
+        f"CB-G1's short-time pickup is held above the EDP-1 feeder instantaneous trips. Of {len(req)} pairs that "
+        f"NEC 700.32, 701.32 and 620.62 require to coordinate selectively, {len(req_ok)} are selective on the curves and "
+        f"{len(req_tab)} overlap only in the molded-case instantaneous region, where the manufacturer's tested "
+        "selectivity tables must confirm them (or the device types change). See section 3.",
+        f"<b>Arc flash (IEEE 1584-2018).</b> {len(hi)} locations reach 8 cal/cm² or more in their worst scenario; "
+        f"the worst is {worst['location']} at {f1(worst['ie_cal_cm2'])} cal/cm² ({worst['worst_scenario']}), the MSG-1 main "
+        "line side, which only the 13.2 kV devices can clear. Maintenance-mode settings (MAIN-1 and CB-DP1 ERMS per NEC "
+        "240.87, CB-G1 ERMS, a 52-F maintenance group and an arc-flash relay at MSG-1) bring every location below 8 "
+        f"cal/cm²; MSG-1 drops from {f1([r for r in wc if r['location']=='MSG-1'][0]['ie_cal_cm2'])} to "
+        f"{f1([r for r in wc if r['location']=='MSG-1'][0]['maintenance_ie_cal_cm2'])} cal/cm².",
+        "<b>Lower fault current is not always safer.</b> On the generator (S3-GEN) the arcing current at EDP-1 is "
+        "below CB-G1's short-time pickup, so the breaker clears on its long-time curve and EDP-1 reaches "
+        f"{f1([r for r in af if r['scenario']=='S3-GEN' and r['location']=='EDP-1'][0]['ie_cal_cm2'])} cal/cm², "
+        "more than on the utility. The short-time pickup cannot be lowered without losing selective coordination "
+        "with the emergency feeders, which is why the generator breaker gets a maintenance switch.",
+        f"<b>Load flow.</b> T-1 carries {f1(t1['kva'])} kVA ({f1(t1['loading_pct (source: pf)'])}% of 2,000 kVA) and G-1 "
+        f"{g1_kva:.0f} kVA ({100 * g1_kva / S.GENERATOR['kva']:.0f}% of 625 kVA), matching the plan's 70% and 60% targets. "
+        f"The lowest bus voltage is {float(vmin['v_pu']):.3f} pu at {vmin['bus']} ({vmin['scenario']}), with T-1 and T-2 "
+        "on their -2.5% taps.",
+        f"<b>Motor starting.</b> Starting the 75 hp pump P-1 across the line on the minimum utility source dips MSG-1 by "
+        f"{f1(p1['dip_pct'])}%. Starting the 50 hp smoke exhaust fan on the generator dips G-1 by {f1(sef_g['dip_pct'])}% "
+        f"and its own terminals by {f1(sef['dip_pct'])}%; within the usual 15 to 20% limit at the generator, but the "
+        "generator vendor should confirm with the actual alternator and the elevator drives' undervoltage ride-through.",
+        "<b>Conductor protection (NEC 240.4).</b> The study found the T-2 secondary conductors (3 sets of 350 kcmil, "
+        "930 A) undersized for the 1,000 A main above 800 A, and the TX-OS primary conductor (4 AWG) under its 125 A "
+        "breaker. Both are corrected in this revision (3 sets of 500 kcmil; 1 AWG).",
+    ]
+    for b in bullets:
+        s.append(Paragraph("• " + b, B))
+    s.append(Paragraph("Recommendations", H2))
+    recs = [
+        "Specify MSG-1, DP-1, MCC-1, CH-1 and the 480 V distribution at 65 kA; do not apply series ratings at MSG-1.",
+        "Raise RP-1 to 22 kA interrupting rating (or confirm a tested series combination with MAIN-DP2 and label it per NEC 110.22(C)).",
+        "Provide energy-reducing maintenance switching (NEC 240.87) on MAIN-1 and CB-DP1, and a maintenance switch on CB-G1.",
+        "Provide an arc-flash detection relay in MSG-1 (light sensors in the main section, current supervision) tripping 52-F, and a 52-F maintenance setting group; until then, work on the MSG-1 main line side only de-energized.",
+        "Set MAIN-DP2 and MAIN-LAB1 instantaneous trips to 5x so the 208 V panels clear arcing faults instantaneously.",
+        "Obtain the manufacturer's tested selectivity tables for every emergency and legally required standby pair that overlaps in the instantaneous region (section 3.3), or change those devices.",
+        "Confirm the utility (campus) fault duty, the campus main relay settings (A-14) and all equipment data in a construction-phase update, as SUCF 26-2 requires.",
+    ]
+    for i, r in enumerate(recs, 1):
+        s.append(Paragraph(f"{i}. {r}", B))
+    s.append(Paragraph("Study basis and assumptions", H2))
+    s.append(Paragraph(
+        f"Source: {S.UTILITY['mva_max']:.0f} MVA maximum and {S.UTILITY['mva_min']:.0f} MVA minimum three-phase fault duty at the "
+        "13.2 kV campus bus. Scenarios: " + "; ".join(f"<b>{k}</b> {v['desc']}" for k, v in S.SCENARIOS.items()) +
+        ". Codes: 2025 Uniform Code of New York State (outside New York City) with the NEC edition it references, NFPA 70E "
+        "(2027), IEEE 1584-2018, IEEE 242, SUCF 26-2 and Onondaga County's 'Arc Flash Analysis for New Installations'. "
+        "Every input and its source are in the data book (PS-00).", B))
+    s.append(table(["No.", "Assumption"], [(a.split(" ", 1)[0], a.split(" ", 1)[1]) for a in S.ASSUMPTIONS], [0.45, 6.4]))
+    s.append(PageBreak())
+
+    # ---------------- short circuit
+    s.append(Paragraph("2. Short-circuit study and equipment duty", H1))
+    s.append(Paragraph(
+        f"Source of results: {sc_src}. ANSI/IEEE C37 method: symmetrical first-cycle (momentary/interrupting) "
+        "currents with pre-fault voltage 1.0 pu. Low-voltage duties are adjusted for X/R above the test X/R of the device "
+        "(6.6 for power circuit breakers and switchgear, 4.9 for molded-case breakers above 20 kA, 3.18 for 10 to 20 kA, "
+        "1.73 at 10 kA and below). Line-to-ground faults are reported on the solidly grounded 480 V and 208 V systems. "
+        "NEC 110.9 and 110.10 require every device and assembly to be rated for the available fault current.", B))
+    rows = []
+    for r in sc:
+        rows.append([r["scenario"], r["bus"], f"{float(r['kv']) * 1000:.0f}" if float(r["kv"]) < 1 else r["kv"],
+                     r["i3_sym_ka"], r["ilg_sym_ka"] or "-", r["xr"], r["mf"], r["duty_ka_adj"], r["rating_ka"],
+                     r["pct_of_rating"], r["check"]])
+    s.append(table(["Scenario", "Bus", "V / kV", "3-ph sym kA", "L-G sym kA", "X/R", "MF", "Duty kA", "Rating kA",
+                    "% of rating", "Check"], rows, [0.65, 0.9, 0.5, 0.65, 0.65, 0.45, 0.45, 0.6, 0.6, 0.6, 0.5],
+                   flag_col=10))
+    s.append(Spacer(1, 4))
+    s.append(Paragraph("Conductor protection (NEC 240.4, 430.22, 445.13, 240.101)", H2))
+    s.append(table(["Cable", "Size", "Sets", "Ampacity A", "Device", "Device A", "Rule", "Check"],
+                   [[r["cable"], r["size"], r["sets"], r["ampacity_a"], r["device"], r["device_a"], r["rule"],
+                     r["check"]] for r in cp], [0.6, 0.55, 0.4, 0.65, 0.8, 0.6, 2.6, 0.5], flag_col=7))
+    s.append(PageBreak())
+
+    # ---------------- coordination
+    s.append(Paragraph("3. Protective device coordination study", H1))
+    s.append(Paragraph(
+        "Method: IEEE 242 practice. Each time-current plot shows the device curves at one reference voltage with the "
+        "benchmarks SUCF 26-2 lists: transformer through-fault damage curves (IEEE C57.12.59, dry type) and inrush, cable "
+        "damage curves (ICEA P-32-382), motor starting curves and the maximum available fault current. The plots "
+        "follow this section (TCC-01 to TCC-10). Coordination is a balance: the 52-F time dial and the CB-G1 short-time "
+        "pickup were raised for selectivity, which lengthened arc-flash clearing at the MSG-1 main line side and at "
+        "EDP-1 on the generator; section 4 recovers that with maintenance-mode settings.", B))
+    s.append(Paragraph("3.1 Settings table", H2))
+    s.append(table(["Device", "Type", "Line bus", "Load bus", "Rating A", "Settings"],
+                   [[r["device"], r["type"], r["line_bus"], r["load_bus"], r["rating_a"], r["settings (hand model)"]]
+                    for r in st], [0.8, 0.5, 0.85, 0.85, 0.55, 3.35]))
+    s.append(Paragraph("3.2 Ground-fault protection", H2))
+    s.append(Paragraph(
+        "MAIN-1 (3,000 A, 480Y/277 V service disconnect) has equipment ground-fault protection at 1,200 A, 0.3 s, within "
+        "NEC 230.95(A) (1,200 A maximum, 1 s at 3,000 A). CB-DP1 (1,200 A) needs none under NEC 215.10 Exception 2 "
+        "because MAIN-1 provides it, but it is given 600 A at 0.1 s so a DP-1 ground fault does not open the whole "
+        "building (TCC-10). The generator breaker and the emergency system need ground-fault indication only "
+        "(NEC 700.6(D), 701.6(D)), not tripping.", B))
+    s.append(Paragraph("3.3 Selective coordination of the emergency, standby and elevator feeders", H2))
+    s.append(Paragraph(
+        "NEC 700.32 (emergency, ATS-LS), 701.32 (legally required standby, ATS-SB) and 620.62 (elevators) require "
+        "selective coordination of the overcurrent devices for the full range of overcurrents, from both the normal and "
+        "the generator source. Article 702 (ATS-OS) does not. The screen below compares the devices up to the maximum "
+        "fault current at the downstream device. 'Overlap in the instantaneous region' means both molded-case breakers "
+        "trip instantaneously at that current; such pairs can still be selective by the manufacturer's tested tables, which "
+        "the final study must cite, and otherwise need electronic-trip breakers with short-time delay or fuses.", B))
+    s.append(table(["Upstream", "Downstream", "Fault bus", "Scenarios", "Requirement", "Max fault kA",
+                    "First overlap kA", "Result"],
+                   [[r["upstream"], r["downstream"], r["fault_bus"], r["scenarios"], r["requirement"], r["max_fault_ka"],
+                     r["first_overlap_ka"] or "-", r["result"]] for r in co],
+                   [0.7, 0.75, 0.65, 0.8, 0.95, 0.55, 0.6, 1.9], flag_col=7))
+    s.append(Paragraph("[TCC-01 to TCC-10 follow.]", SM))
+    s.append(PageBreak())
+    tcc_marker = len(s)
+
+    # ---------------- arc flash
+    s.append(Paragraph("4. Arc-flash hazard study", H1))
+    s.append(Paragraph(
+        f"Source of results: {af_src}. IEEE 1584-2018 model, vertical conductors in a box (VCB), gaps, enclosure sizes "
+        "and working distances from IEEE 1584-2018 Tables 8 and 10. Each location is calculated at the full and the reduced "
+        "arcing current (the variation factor) and the higher energy is reported; the clearing time comes from the device "
+        "that sees the arcing current through it. Clearing time is capped at 2 s where a worker can move away (IEEE 1584 "
+        "B.1.2). Each scenario is calculated and the worst case is labeled, as Onondaga County requires minimum and maximum "
+        "cases. Every location at 8 cal/cm² or more gets a mitigation review (Onondaga County trigger).", B))
+    s.append(Paragraph("4.1 Worst case at each location", H2))
+    s.append(table(["Location", "Description", "Worst scenario", "Ibf kA", "Iarc kA", "Cleared by", "t s",
+                    "IE cal/cm²", "AFB in", "Maint. mode IE"],
+                   [[r["location"], r["description"], r["worst_scenario"], r["ibf_ka"], r["iarc_ka"],
+                     r["clearing_device"], r["t_clear_s"], r["ie_cal_cm2"], r["afb_in"], r["maintenance_ie_cal_cm2"]]
+                    for r in wc], [0.65, 1.75, 0.6, 0.45, 0.45, 0.85, 0.45, 0.55, 0.45, 0.55]))
+    s.append(Paragraph("4.2 Mitigation review (8 cal/cm² and above)", H2))
+    s.append(table(["Scenario", "Location", "IE cal/cm²", "Cleared by", "Mitigation", "Mitigated IE", "Mitigated by"],
+                   [[r["scenario"], r["location"], r["ie_cal_cm2"], r["clearing_device"], r["mitigation"],
+                     r["ie_mitigated_cal_cm2"], r["mitigated_by"]] for r in mit],
+                   [0.6, 0.6, 0.6, 0.7, 2.8, 0.6, 0.95], flag_col=4))
+    s.append(Paragraph("4.3 Labels", H2))
+    s.append(Paragraph(
+        "Labels follow NFPA 70E 130.5(H): nominal voltage, arc-flash boundary, available incident energy with its working "
+        "distance (the PPE-category method is not used on the same label), minimum arc rating of clothing, the shock "
+        "approach boundaries and the date and study reference; NEC 110.16 requires the field marking. Locations above "
+        "40 cal/cm² carry a DANGER header and no PPE rating: they are to be worked only de-energized. Sample labels "
+        "for every location are in arc-flash/PS-04_Sample_Labels.pdf; the first page is appended to this report.", B))
+    s.append(PageBreak())
+
+    # ---------------- load flow (PS-05)
+    s.append(Paragraph("5. Load-flow, voltage-drop and motor-starting study (PS-05)", H1))
+    s.append(Paragraph(
+        "Newton-Raphson load flow with constant-kVA loads, the 13.2 kV campus bus at 1.00 pu (generator at 1.00 pu in S3) "
+        "and T-1 and T-2 on their -2.5% primary taps. Motor starting: the motor is replaced by its locked-rotor impedance "
+        "(6 x FLA at 0.25 pf) with the source behind its Thevenin impedance (generator X'd 0.25 pu).", B))
+    s.append(Paragraph("5.1 Bus voltages (pu)", H2))
+    buses = []
+    seen = []
+    for r in lfb:
+        if r["bus"] not in seen:
+            seen.append(r["bus"])
+    byk = {(r["scenario"], r["bus"]): r for r in lfb}
+    for b in seen:
+        buses.append([b] + [f"{float(byk[(sc_, b)]['v_pu']):.4f}" if (sc_, b) in byk else "-" for sc_ in S.SCENARIOS])
+    s.append(table(["Bus"] + list(S.SCENARIOS), buses, [1.2, 1.0, 1.0, 1.0]))
+    s.append(Paragraph("5.2 Transformer and cable loading", H2))
+    s.append(table(["Scenario", "Branch", "From", "To", "A", "kVA", "kW", "kvar", "Rating", "Loading %"],
+                   [[r["scenario"], r["branch"], r["from"], r["to"], r["amps"], r["kva"], r["kw"], r["kvar"],
+                     r["rating (A or kVA)"], r["loading_pct (source: pf)"]] for r in lfr if float(r["kva"]) > 0.05],
+                   [0.6, 0.6, 0.85, 0.85, 0.5, 0.55, 0.55, 0.55, 0.6, 0.6]))
+    s.append(Paragraph("5.3 Motor starting voltage dip", H2))
+    s.append(table(["Scenario", "Motor", "hp", "Bus", "V before pu", "V during pu", "Dip %"],
+                   [[r["scenario"], r["motor"], r["hp"], r["bus"], r["v_before_pu"], r["v_during_pu"], r["dip_pct"]]
+                    for r in ms], [0.8, 0.6, 0.5, 0.9, 0.9, 0.9, 0.7]))
+    s.append(PageBreak())
+
+    # ---------------- hand checks
+    s.append(Paragraph("6. Verification (PS-06)", H1))
+    s.append(Paragraph(
+        "An independent per-unit model (calcs/network.py: bus impedance matrix with sequence networks, Newton-Raphson load "
+        "flow, IEEE 1584-2018 through the open-source arcflash library verified against the standard's Annex D examples) "
+        "checks the EasyPower results. The workbook PS-06 carries live per-unit fault calculations at MSG-1, DP-2 and "
+        "EDP-1, transformer full-load currents, a feeder voltage drop and an arc-flash check, with the EasyPower values "
+        "beside them. The plan's gate: three bus fault currents within about 5%, or the difference explained.", B))
+    cmp_path = os.path.join(ROOT, "easypower", "comparison.csv")
+    if os.path.exists(cmp_path):
+        cm = rd(cmp_path)
+        s.append(table(list(cm[0].keys()), [list(r.values()) for r in cm], [6.9 / len(cm[0])] * len(cm[0])))
+    else:
+        s.append(Paragraph("EasyPower comparison: pending the EasyPower run (easypower/comparison.csv).", SM))
+    s.append(Paragraph("7. One-line diagram (PS-01)", H1))
+    s.append(Paragraph(
+        "The EasyPower one-line follows, showing source protection, transformers with impedance, cables, the generator, "
+        "the transfer switches, motors of 50 hp and above, panels with ratings and the fault current at each bus, as "
+        "SUCF 26-2 lists.", B))
+    return s, tcc_marker
+
+
+def main():
+    story, _ = build_story()
+    body = io.BytesIO()
+    doc = SimpleDocTemplate(body, pagesize=letter, leftMargin=0.6 * inch, rightMargin=0.6 * inch,
+                            topMargin=0.6 * inch, bottomMargin=0.75 * inch, title=f"PS-07 {TITLE}", author=AUTHOR,
+                            subject=NOTE)
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    body.seek(0)
+    main_pdf = PdfReader(body)
+
+    # find the page with the TCC marker text and insert the plots after it
+    marker_page = None
+    for i, p in enumerate(main_pdf.pages):
+        if "[TCC-01 to TCC-10 follow.]" in (p.extract_text() or ""):
+            marker_page = i
+    w = PdfWriter()
+    tcc_pdf = os.path.join(ROOT, "easypower", "tcc.pdf")
+    if not os.path.exists(tcc_pdf):
+        tcc_pdf = os.path.join(ROOT, "tcc", "PS-03_TCC_Hand_Model.pdf")
+    for i, p in enumerate(main_pdf.pages):
+        w.add_page(p)
+        if i == marker_page:
+            for tp in stamp_pdf(tcc_pdf, "") if "easypower" in tcc_pdf else PdfReader(tcc_pdf).pages:
+                w.add_page(tp)
+    labels = os.path.join(ROOT, "arc-flash", "PS-04_Sample_Labels.pdf")
+    if os.path.exists(labels):
+        w.add_page(PdfReader(labels).pages[0])
+    ol = os.path.join(ROOT, "easypower", "one-line.pdf")
+    if os.path.exists(ol):
+        for p in stamp_pdf(ol, "PS-01 one-line (EasyPower)"):
+            w.add_page(p)
+    w.add_metadata({"/Title": f"PS-07 {TITLE}", "/Author": AUTHOR, "/Subject": NOTE})
+    out = os.path.join(HERE, "PS-07_Study_Report.pdf")
+    with open(out, "wb") as f:
+        w.write(f)
+    print(out, len(w.pages), "pages")
+
+
+if __name__ == "__main__":
+    main()
