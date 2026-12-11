@@ -366,6 +366,13 @@ def main():
         ax.text(gfla, 0.012, f" G-1 FLA {gfla:.0f} A", rotation=90, fontsize=6, color="#6b4226", va="bottom")
         ax.plot([3 * gfla], [10.0], marker="o", color="#6b4226", ls="none",
                 label="G-1 sustained short circuit with excitation support, 300% for 10 s (typical PMG)")
+        # generator decrement (SUCF benchmark): typical constants, X"d 0.15, X'd 0.25, T"d 0.015 s, T'd 0.5 s,
+        # sustained 300% with PMG excitation support; a real study uses the vendor's decrement curve
+        tt = np.logspace(-2, 1, 200)
+        i2, i1, iss = 1 / 0.15, 1 / 0.25, 3.0
+        idec = ((i2 - i1) * np.exp(-tt / 0.015) + (i1 - iss) * np.exp(-tt / 0.5) + iss) * gfla
+        ax.plot(idec, tt, color="#6b4226", lw=1.2, ls="-.",
+                label="G-1 decrement curve, 3-phase fault at terminals (typical constants, A-6)")
         draw_cable(ax, "C-G1", kv)
         fault_lines(ax, "G-1", kv, ("S3-GEN",))
         fault_lines(ax, "SBP-1", kv, ("S3-GEN",), color="#c0504d")

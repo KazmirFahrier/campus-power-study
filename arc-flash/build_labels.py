@@ -118,21 +118,23 @@ def label(c, x, y, w, h, r, m):
         ("Min. arc rating of clothing", "No safe PPE: de-energize" if danger else f"{max(e, 1.2):.1f} cal/cm²"),
         ("Limited approach", lim),
         ("Restricted approach", res),
+        ("Shock PPE (gloves)", "Class 2 rubber gloves (17 kV)" if kv > 1 else "Class 00 rubber gloves (500 V)"),
+        ("Bolted fault current", f"{float(r['ibf_ka']):.1f} kA ({r['scenario']})"),
         ("Upstream device", r["clearing_device"]),
-        ("Worst case", r["scenario"] + (" (2 s cap)" if capped(r) else "")),
+        ("Clearing time", f"{min(float(r['t_clear_s']) if r['t_clear_s'] != 'no trip' else 99, 2.0):.2f} s" + (" (2 s cap)" if capped(r) else "")),
     ]
     if m and float(m["ie_cal_cm2"]) < e - 0.05:
         lines.append(("Maintenance mode ON", f"{float(m['ie_cal_cm2']):.1f} cal/cm², boundary {ft_in(m['afb_in'])}"))
-    yy = y + h - 1.2 * inch
+    yy = y + h - 1.15 * inch
     for k, val in lines:
         c.setFont("Helvetica-Bold", 8.2)
         c.drawString(x + 0.12 * inch, yy, k)
         c.setFont("Helvetica", 8.2)
         c.drawString(x + 1.75 * inch, yy, str(val)[:52])
-        yy -= 0.205 * inch
+        yy -= 0.165 * inch
     c.setFont("Helvetica", 6.3)
-    c.drawString(x + 0.12 * inch, y + 0.30 * inch, f"IEEE 1584-2018, NFPA 70E 130.5(H). Study PS-04 rev 0, {DATE}.")
-    c.drawString(x + 0.12 * inch, y + 0.15 * inch, NOTE)
+    c.drawString(x + 0.12 * inch, y + 0.17 * inch, f"IEEE 1584-2018, NFPA 70E 130.5(H). Study PS-04 rev 0, {DATE}.")
+    c.drawString(x + 0.12 * inch, y + 0.06 * inch, NOTE)
 
 
 def main():
