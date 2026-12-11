@@ -1,0 +1,31 @@
+cable,size,sets,ampacity_a,device,device_a,rule,check
+C-1,MV-4/0,1,260,52-F,1200,NEC 240.101(A): relay pickup <= 6 x ampacity,ok
+C-CH1,4/0,2,460,CB-CH1,600,NEC 430.22 (125% FLA) and 240.4(G),ok
+C-MCC1,500,2,760,CB-MCC1,800,NEC 240.4(B): next standard size up to 800 A,ok
+C-P1,1,1,130,CB-P1,150,NEC 430.22 (125% FLA) and 240.4(G),ok
+C-DP1,350,4,1240,CB-DP1,1200,NEC 240.4(C): ampacity >= device rating above 800 A,ok
+C-LP1,4/0,1,230,CB-LP1,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-LP2,4/0,1,230,CB-LP2,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-LP3,4/0,1,230,CB-LP3,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-T2,250,2,510,CB-T2,500,NEC 240.4(B): next standard size up to 800 A,ok
+C-DP2,500,3,1140,MAIN-DP2,1000,NEC 240.4(C): ampacity >= device rating above 800 A,ok
+C-RP1,4/0,1,230,CB-RP1,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-RP2,4/0,1,230,CB-RP2,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-RP3,4/0,1,230,CB-RP3,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-RP4,4/0,1,230,CB-RP4,225,NEC 240.4(B): next standard size up to 800 A,ok
+C-T3,2/0,1,175,CB-T3,175,NEC 240.4(B): next standard size up to 800 A,ok
+C-LAB1,3/0,2,400,MAIN-LAB1,400,NEC 240.4(B): next standard size up to 800 A,ok
+C-G1,350,3,930,CB-G1,800,NEC 445.13: ampacity >= 115% of generator FLA,ok
+C-LSN,1/0,1,150,CB-LSN,150,NEC 240.4(B): next standard size up to 800 A,ok
+C-LSE,1/0,1,150,CB-LSE,150,NEC 240.4(B): next standard size up to 800 A,ok
+C-SBN,3/0,2,400,CB-SBN,400,NEC 240.4(B): next standard size up to 800 A,ok
+C-SBE,3/0,2,400,CB-SBE,400,NEC 240.4(B): next standard size up to 800 A,ok
+C-OSN,3/0,2,400,CB-OSN,400,NEC 240.4(B): next standard size up to 800 A,ok
+C-OSE,3/0,2,400,CB-OSE,400,NEC 240.4(B): next standard size up to 800 A,ok
+C-TLS,8,1,50,CB-TLS,45,NEC 240.4(B): next standard size up to 800 A,ok
+C-LS2,3,1,100,MAIN-LS2,100,NEC 240.4(B): next standard size up to 800 A,ok
+C-EV1,4,1,85,CB-EV1,100,NEC 430.22 (125% FLA) and 240.4(G),ok
+C-EV2,4,1,85,CB-EV2,100,NEC 430.22 (125% FLA) and 240.4(G),ok
+C-SEF1,4,1,85,CB-SEF1,150,NEC 430.22 (125% FLA) and 240.4(G),ok
+C-TOS,1,1,130,CB-TOS,125,NEC 240.4(B): next standard size up to 800 A,ok
+C-OSP2,4/0,1,230,MAIN-OSP2,225,NEC 240.4(B): next standard size up to 800 A,ok

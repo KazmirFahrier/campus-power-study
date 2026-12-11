@@ -6,8 +6,8 @@ MAIN-1,CB-MCC1,MCC-1,S1-MAX/S2-MIN,good practice,30.39,,0.1,selective (hand mode
 MAIN-1,CB-CH1,CH-1,S1-MAX/S2-MIN,good practice,25.79,,0.3,selective (hand model)
 CB-MCC1,CB-P1,P-1,S1-MAX/S2-MIN,good practice,12.95,,0.225,selective (hand model)
 CB-DP1,CB-LP3,LP-3,S1-MAX/S2-MIN,good practice,13.12,,0.225,selective (hand model)
-CB-T2,MAIN-DP2,DP-2,S1-MAX/S2-MIN,good practice,14.31,11.64,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
-MAIN-DP2,CB-RP1,RP-1,S1-MAX/S2-MIN,good practice,10.43,5.02,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
+CB-T2,MAIN-DP2,DP-2,S1-MAX/S2-MIN,good practice,14.36,11.54,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
+MAIN-DP2,CB-RP1,RP-1,S1-MAX/S2-MIN,good practice,10.47,5.04,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
 MAIN-1,CB-LSN,LS-1,S1-MAX/S2-MIN,NEC 700.32,17.46,,0.325,selective (hand model)
 CB-LSN,CB-TLS,TLS-PRI,S1-MAX/S2-MIN,NEC 700.32,9.32,1.5,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
 CB-TLS,MAIN-LS2,LS-2,S1-MAX/S2-MIN,NEC 700.32,2.1,1.05,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
@@ -20,4 +20,4 @@ CB-G1,CB-SBE,SBP-1,S3-GEN,NEC 701.32,5.16,,0.225,selective (hand model)
 CB-SBE,CB-EV1,EV-1,S3-GEN,"NEC 701.32, 620.62",3.42,,14.749,selective (hand model)
 CB-SBE,CB-SEF1,SEF-1,S3-GEN,NEC 701.32,3.17,,17.171,selective (hand model)
 CB-G1,CB-OSE,OSP-1,S3-GEN,none (Art. 702),5.11,,0.225,selective (hand model)
-CB-OSE,CB-TOS,TOS-PRI,S3-GEN,none (Art. 702),4.8,4.03,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
+CB-OSE,CB-TOS,TOS-PRI,S3-GEN,none (Art. 702),4.91,4.03,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table

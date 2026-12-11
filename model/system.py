@@ -109,7 +109,7 @@ CABLES = [
     ("C-LP2",   "DP-1",        "LP-2",    "4/0",    1, 150,  ""),
     ("C-LP3",   "DP-1",        "LP-3",    "4/0",    1, 200,  ""),
     ("C-T2",    "MSG-1",       "T2-PRI",  "250",    2, 60,   "T-2 primary feeder"),
-    ("C-DP2",   "T2-SEC",      "DP-2",    "350",    3, 20,   "T-2 secondary conductors (tap from transformer)"),
+    ("C-DP2",   "T2-SEC",      "DP-2",    "500",    3, 20,   "T-2 secondary conductors; 3 x 500 (1,140 A) for the 1,000 A main, NEC 240.4(C)"),
     ("C-RP1",   "DP-2",        "RP-1",    "4/0",    1, 50,   ""),
     ("C-RP2",   "DP-2",        "RP-2",    "4/0",    1, 80,   ""),
     ("C-RP3",   "DP-2",        "RP-3",    "4/0",    1, 120,  ""),
@@ -128,7 +128,7 @@ CABLES = [
     ("C-EV1",   "SBP-1",       "EV-1",    "4",      1, 150,  "elevator feeder (NEC 620)"),
     ("C-EV2",   "SBP-1",       "EV-2",    "4",      1, 150,  "elevator feeder (NEC 620)"),
     ("C-SEF1",  "SBP-1",       "SEF-1",   "4",      1, 200,  "smoke exhaust fan, roof"),
-    ("C-TOS",   "OSP-1",       "TOS-PRI", "4",      1, 30,   "TX-OS primary"),
+    ("C-TOS",   "OSP-1",       "TOS-PRI", "1",      1, 30,   "TX-OS primary; 1 AWG (130 A) for the 125 A breaker, NEC 240.4(B)"),
     ("C-OSP2",  "TOS-SEC",     "OSP-2",   "4/0",    1, 15,   "TX-OS secondary"),
 ]
 

@@ -11,11 +11,11 @@ S1-MAX,LP-1,"480Y/277 V lighting panel, 225 A (floor 1-2)",0.48,19.7,15.1,full,C
 S1-MAX,LP-2,"480Y/277 V lighting panel, 225 A (floor 3)",0.48,15.78,12.16,full,CB-LP2,0.025,0.025,VCB,25.0,457.2,0.47,10.0
 S1-MAX,LP-3,"480Y/277 V lighting panel, 225 A (floor 4)",0.48,13.12,10.1,full,CB-LP3,0.025,0.025,VCB,25.0,457.2,0.38,8.8
 S1-MAX,T2-PRI,T-2 primary terminals,0.48,33.11,23.85,full,CB-T2,0.025,0.025,VCB,25.0,457.2,0.97,15.7
-S1-MAX,DP-2,"208Y/120 V distribution panel, 1,000 A",0.208,14.31,6.65,full,MAIN-DP2,0.025,0.025,VCB,25.0,457.2,0.26,6.9
-S1-MAX,RP-1,"208Y/120 V receptacle panel, 225 A",0.208,10.43,4.78,full,CB-RP1,0.025,0.025,VCB,25.0,457.2,0.18,5.5
-S1-MAX,RP-2,"208Y/120 V receptacle panel, 225 A",0.208,8.88,4.02,full,CB-RP2,0.025,0.025,VCB,25.0,457.2,0.15,4.9
-S1-MAX,RP-3,"208Y/120 V receptacle panel, 225 A",0.208,7.36,3.28,full,CB-RP3,0.025,0.025,VCB,25.0,457.2,0.12,4.3
-S1-MAX,RP-4,"208Y/120 V receptacle panel, 225 A",0.208,6.52,2.87,full,CB-RP4,0.025,0.025,VCB,25.0,457.2,0.11,4.0
+S1-MAX,DP-2,"208Y/120 V distribution panel, 1,000 A",0.208,14.36,6.67,full,MAIN-DP2,0.025,0.025,VCB,25.0,457.2,0.26,6.9
+S1-MAX,RP-1,"208Y/120 V receptacle panel, 225 A",0.208,10.47,4.8,full,CB-RP1,0.025,0.025,VCB,25.0,457.2,0.18,5.6
+S1-MAX,RP-2,"208Y/120 V receptacle panel, 225 A",0.208,8.91,4.03,full,CB-RP2,0.025,0.025,VCB,25.0,457.2,0.15,5.0
+S1-MAX,RP-3,"208Y/120 V receptacle panel, 225 A",0.208,7.39,3.29,full,CB-RP3,0.025,0.025,VCB,25.0,457.2,0.12,4.3
+S1-MAX,RP-4,"208Y/120 V receptacle panel, 225 A",0.208,6.53,2.88,full,CB-RP4,0.025,0.025,VCB,25.0,457.2,0.11,4.0
 S1-MAX,T3-PRI,T-3 primary terminals,0.48,23.52,17.83,full,CB-T3,0.025,0.025,VCB,25.0,457.2,0.7,12.9
 S1-MAX,LAB-1,"208Y/120 V laboratory panel, 400 A",0.208,6.65,2.94,full,MAIN-LAB1,0.025,0.025,VCB,25.0,457.2,0.11,4.0
 S1-MAX,LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,17.46,13.44,full,CB-LSN,0.025,0.025,VCB,25.0,457.2,0.52,10.7
@@ -26,8 +26,8 @@ S1-MAX,EV-1,Elevator EV-1 disconnect (40 hp),0.48,5.16,3.82,full,CB-EV1,0.025,0.
 S1-MAX,EV-2,Elevator EV-2 disconnect (40 hp),0.48,5.16,3.82,full,CB-EV2,0.025,0.025,VCB,25.0,457.2,0.14,4.6
 S1-MAX,SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,4.0,2.93,full,CB-SEF1,0.025,0.025,VCB,25.0,457.2,0.1,3.9
 S1-MAX,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,26.57,19.87,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.79,13.9
-S1-MAX,TOS-PRI,TX-OS primary terminals,0.48,15.52,11.96,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.46,9.9
-S1-MAX,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,4.63,1.98,full,MAIN-OSP2,13.986,2.0,VCB,25.0,457.2,5.78,48.1
+S1-MAX,TOS-PRI,TX-OS primary terminals,0.48,19.49,14.95,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.58,11.5
+S1-MAX,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,4.71,2.02,full,MAIN-OSP2,13.444,2.0,VCB,25.0,457.2,5.9,48.8
 S1-MAX,T1-SEC,MSG-1 main breaker line side (T-1 secondary),0.48,40.58,26.95,full,F-T1,21.351,2.0,VCB,32.0,609.6,90.95,360.1
 S2-MIN,CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,4.45,4.1,reduced,52-M campus main (A-14),0.5,0.5,VCB,152.0,914.4,2.65,59.7
 S2-MIN,LIS-1,"600 A fused load-interrupter switch, line side of fuses",13.2,4.29,3.96,reduced,52-F,2.199,2.0,VCB,152.0,914.4,10.25,141.4
@@ -41,11 +41,11 @@ S2-MIN,LP-1,"480Y/277 V lighting panel, 225 A (floor 1-2)",0.48,17.9,13.77,full,
 S2-MIN,LP-2,"480Y/277 V lighting panel, 225 A (floor 3)",0.48,14.66,11.3,full,CB-LP2,0.025,0.025,VCB,25.0,457.2,0.43,9.5
 S2-MIN,LP-3,"480Y/277 V lighting panel, 225 A (floor 4)",0.48,12.36,9.51,full,CB-LP3,0.025,0.025,VCB,25.0,457.2,0.36,8.5
 S2-MIN,T2-PRI,T-2 primary terminals,0.48,27.91,20.74,full,CB-T2,0.025,0.025,VCB,25.0,457.2,0.83,14.3
-S2-MIN,DP-2,"208Y/120 V distribution panel, 1,000 A",0.208,13.83,6.42,full,MAIN-DP2,0.025,0.025,VCB,25.0,457.2,0.25,6.7
-S2-MIN,RP-1,"208Y/120 V receptacle panel, 225 A",0.208,10.19,4.66,full,CB-RP1,0.025,0.025,VCB,25.0,457.2,0.18,5.5
-S2-MIN,RP-2,"208Y/120 V receptacle panel, 225 A",0.208,8.71,3.94,full,CB-RP2,0.025,0.025,VCB,25.0,457.2,0.15,4.9
-S2-MIN,RP-3,"208Y/120 V receptacle panel, 225 A",0.208,7.25,3.23,full,CB-RP3,0.025,0.025,VCB,25.0,457.2,0.12,4.3
-S2-MIN,RP-4,"208Y/120 V receptacle panel, 225 A",0.208,6.43,2.83,full,CB-RP4,0.025,0.025,VCB,25.0,457.2,0.11,3.9
+S2-MIN,DP-2,"208Y/120 V distribution panel, 1,000 A",0.208,13.88,6.44,full,MAIN-DP2,0.025,0.025,VCB,25.0,457.2,0.25,6.8
+S2-MIN,RP-1,"208Y/120 V receptacle panel, 225 A",0.208,10.23,4.68,full,CB-RP1,0.025,0.025,VCB,25.0,457.2,0.18,5.5
+S2-MIN,RP-2,"208Y/120 V receptacle panel, 225 A",0.208,8.74,3.95,full,CB-RP2,0.025,0.025,VCB,25.0,457.2,0.15,4.9
+S2-MIN,RP-3,"208Y/120 V receptacle panel, 225 A",0.208,7.27,3.24,full,CB-RP3,0.025,0.025,VCB,25.0,457.2,0.12,4.3
+S2-MIN,RP-4,"208Y/120 V receptacle panel, 225 A",0.208,6.45,2.84,full,CB-RP4,0.025,0.025,VCB,25.0,457.2,0.11,3.9
 S2-MIN,T3-PRI,T-3 primary terminals,0.48,21.01,16.06,full,CB-T3,0.025,0.025,VCB,25.0,457.2,0.63,12.0
 S2-MIN,LAB-1,"208Y/120 V laboratory panel, 400 A",0.208,6.54,2.89,full,MAIN-LAB1,0.025,0.025,VCB,25.0,457.2,0.11,4.0
 S2-MIN,LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,16.23,12.5,full,CB-LSN,0.025,0.025,VCB,25.0,457.2,0.48,10.2
@@ -56,8 +56,8 @@ S2-MIN,EV-1,Elevator EV-1 disconnect (40 hp),0.48,5.1,3.78,full,CB-EV1,0.025,0.0
 S2-MIN,EV-2,Elevator EV-2 disconnect (40 hp),0.48,5.1,3.78,full,CB-EV2,0.025,0.025,VCB,25.0,457.2,0.14,4.6
 S2-MIN,SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,3.97,2.9,full,CB-SEF1,0.025,0.025,VCB,25.0,457.2,0.1,3.9
 S2-MIN,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,23.3,17.67,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.7,12.8
-S2-MIN,TOS-PRI,TX-OS primary terminals,0.48,14.63,11.28,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.43,9.5
-S2-MIN,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,4.58,1.96,full,MAIN-OSP2,14.303,2.0,VCB,25.0,457.2,5.71,47.8
+S2-MIN,TOS-PRI,TX-OS primary terminals,0.48,17.87,13.75,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.53,10.8
+S2-MIN,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,4.66,1.99,full,MAIN-OSP2,13.759,2.0,VCB,25.0,457.2,5.83,48.4
 S2-MIN,T1-SEC,MSG-1 main breaker line side (T-1 secondary),0.48,32.92,23.13,full,F-T1,33.139,2.0,VCB,32.0,609.6,76.79,323.9
 S3-GEN,G-1,Generator G-1 output breaker enclosure,0.48,5.36,3.87,full,CB-G1,21.103,2.0,VCB,32.0,609.6,11.48,98.6
 S3-GEN,EDP-1,"Emergency/standby switchboard, 800 A",0.48,5.26,3.8,full,CB-G1,21.975,2.0,VCB,32.0,609.6,11.25,97.4
@@ -69,5 +69,5 @@ S3-GEN,EV-1,Elevator EV-1 disconnect (40 hp),0.48,3.42,2.48,full,CB-EV1,0.025,0.
 S3-GEN,EV-2,Elevator EV-2 disconnect (40 hp),0.48,3.42,2.48,full,CB-EV2,0.025,0.025,VCB,25.0,457.2,0.09,3.5
 S3-GEN,SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,3.17,2.29,full,CB-SEF1,0.025,0.025,VCB,25.0,457.2,0.08,3.3
 S3-GEN,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,5.11,3.79,full,CB-OSE,12.049,2.0,VCB,25.0,457.2,10.88,71.5
-S3-GEN,TOS-PRI,TX-OS primary terminals,0.48,4.8,3.55,full,CB-TOS,0.025,0.025,VCB,25.0,457.2,0.13,4.4
-S3-GEN,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,3.57,1.49,full,MAIN-OSP2,24.602,2.0,VCB,25.0,457.2,4.3,40.0
+S3-GEN,TOS-PRI,TX-OS primary terminals,0.48,4.91,3.63,full,CB-TOS,0.025,0.025,VCB,25.0,457.2,0.13,4.5
+S3-GEN,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,3.61,1.51,full,MAIN-OSP2,24.006,2.0,VCB,25.0,457.2,4.35,40.3
