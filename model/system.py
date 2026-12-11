@@ -289,6 +289,6 @@ ASSUMPTIONS = [
     "A-10 Scenario S2-MIN has the chiller off (winter); S3-GEN has the utility out and all three transfer switches on emergency.",
     "A-11 Arc flash: IEEE 1584-2018, VCB electrodes, typical gaps, working distances and enclosure sizes from IEEE 1584-2018 Tables 8 and 10. Clearing time capped at 2 s where a person can move away (IEEE 1584-2018 B.1.2); results above 2 s without the cap are listed.",
     "A-12 208 V equipment is calculated with the IEEE 1584-2018 model like the rest (the 2018 edition removed the 125 kVA exemption); results are reported, not assumed zero.",
-    "A-14 Campus side (fictional, for the one-line and the arc-flash result at the campus bus only): the utility's 13.2 kV service device and the campus main breaker 52-M are upstream of the campus bus; 52-M relay is taken as definite time 0.40 s plus a 5-cycle breaker, 0.5 s total clearing. Real values come from the campus.",
     "A-13 Out of scope (plan): 13.2 kV ground-fault protection, harmonics, stability, grounding design and field data collection.",
+    "A-14 Campus side (fictional, for the one-line and the arc-flash result at the campus bus only): the utility's 13.2 kV service device and the campus main breaker 52-M are upstream of the campus bus; 52-M relay is taken as definite time 0.40 s plus a 5-cycle breaker, 0.5 s total clearing. Real values come from the campus.",
 ]
