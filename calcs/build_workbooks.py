@@ -58,7 +58,7 @@ def data_book(path):
         ("Status", "Inputs fixed for the EasyPower model; EasyPower library device models are listed on the Devices sheet"),
     ], [18, 110], first=True)
     sheet(wb, "Assumptions", ["No.", "Assumption"], [(a.split(" ", 1)[0], a.split(" ", 1)[1]) for a in S.ASSUMPTIONS]
-          + [("A-14", "Campus source protection at the 13.2 kV campus bus clears in 0.5 s (assumed definite time); used only for the arc-flash result at that bus.")],
+          ,
           [8, 140])
     sheet(wb, "Sources", ["Key", "Source"], list(S.SOURCES.items()), [14, 140])
     sheet(wb, "Buses", ["Bus", "kV", "Equipment class", "SC rating (kA)", "Description"],

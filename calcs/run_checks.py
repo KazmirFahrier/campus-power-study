@@ -168,7 +168,7 @@ def arc_flash_all(sc_all, maint=False):
                     if td < t:
                         t, who = td, dev[0]
                 if who is None:
-                    t, who = UPSTREAM_CLEAR_S, "campus source protection (A-14)"
+                    t, who = UPSTREAM_CLEAR_S, "52-M campus main (A-14)"
                 t_used = min(t, CAP_S)
                 calc.calculate_E_AFB(t_used * sec)
                 e = calc.E.to(cal_per_sq_cm).magnitude

@@ -139,7 +139,7 @@ CABLES = [
 TRANSFORMERS = [
     # name,   pri bus,   sec bus (secondary terminals), kva, kv_p, kv_s, z_pct, xr, type, src
     # Taps: see TAPS below (primary tap, % of nominal primary voltage; -2.5 raises the secondary 2.5%)
-    ("T-1",   "T1-PRI",  "MSG-1",   2000.0, 13.2, 0.48,  5.75, 8.0, "dry, VPI, 150 C rise", "PLAN (kVA, kV, Z); XFMR-TYP (X/R)"),
+    ("T-1",   "T1-PRI",  "MSG-1",   2000.0, 13.2, 0.48,  5.75, 8.0, "dry, VPI, 150 C rise, AA/FA 2,000/2,667 kVA", "PLAN (kVA, kV, Z); XFMR-TYP (X/R)"),
     ("T-2",   "T2-PRI",  "T2-SEC",   300.0, 0.48, 0.208, 4.50, 3.5, "dry, DOE 2016",        "PLAN (kVA); XFMR-TYP"),
     ("T-3",   "T3-PRI",  "T3-SEC",   112.5, 0.48, 0.208, 4.00, 2.5, "dry, DOE 2016",        "PLAN (kVA); XFMR-TYP"),
     ("TX-LS", "TLS-PRI", "TLS-SEC",   30.0, 0.48, 0.208, 3.50, 1.5, "dry",                  "PLAN (kVA); XFMR-TYP"),
@@ -289,5 +289,6 @@ ASSUMPTIONS = [
     "A-10 Scenario S2-MIN has the chiller off (winter); S3-GEN has the utility out and all three transfer switches on emergency.",
     "A-11 Arc flash: IEEE 1584-2018, VCB electrodes, typical gaps, working distances and enclosure sizes from IEEE 1584-2018 Tables 8 and 10. Clearing time capped at 2 s where a person can move away (IEEE 1584-2018 B.1.2); results above 2 s without the cap are listed.",
     "A-12 208 V equipment is calculated with the IEEE 1584-2018 model like the rest (the 2018 edition removed the 125 kVA exemption); results are reported, not assumed zero.",
+    "A-14 Campus side (fictional, for the one-line and the arc-flash result at the campus bus only): the utility's 13.2 kV service device and the campus main breaker 52-M are upstream of the campus bus; 52-M relay is taken as definite time 0.40 s plus a 5-cycle breaker, 0.5 s total clearing. Real values come from the campus.",
     "A-13 Out of scope (plan): 13.2 kV ground-fault protection, harmonics, stability, grounding design and field data collection.",
 ]

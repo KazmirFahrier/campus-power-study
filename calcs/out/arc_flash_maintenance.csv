@@ -1,5 +1,5 @@
 scenario,location,description,kv,ibf_ka,iarc_ka,iarc_case,clearing_device,t_clear_s,t_used_s (2 s cap),electrodes,gap_mm,working_dist_mm,ie_cal_cm2,afb_in
-S1-MAX,CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,11.08,10.19,reduced,campus source protection (A-14),0.5,0.5,VCB,152.0,914.4,6.34,104.0
+S1-MAX,CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,11.08,10.19,reduced,52-M campus main (A-14),0.5,0.5,VCB,152.0,914.4,6.34,104.0
 S1-MAX,LIS-1,"600 A fused load-interrupter switch, line side of fuses",13.2,10.11,9.3,reduced,52-F,0.099,0.099,VCB,152.0,914.4,1.15,35.1
 S1-MAX,T1-PRI,T-1 primary terminals (load side of the LIS-1 fuses),13.2,10.11,9.3,reduced,F-T1,0.012,0.012,VCB,152.0,914.4,0.14,9.0
 S1-MAX,MSG-1,"480Y/277 V main switchgear, 3,000 A",0.48,40.58,26.95,full,MAIN-1,0.05,0.05,VCB,32.0,609.6,2.27,35.8
@@ -29,7 +29,7 @@ S1-MAX,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,26.57,19
 S1-MAX,TOS-PRI,TX-OS primary terminals,0.48,15.52,11.96,full,CB-OSN,0.025,0.025,VCB,25.0,457.2,0.46,9.9
 S1-MAX,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,4.63,1.98,full,MAIN-OSP2,13.986,2.0,VCB,25.0,457.2,5.78,48.1
 S1-MAX,T1-SEC,MSG-1 main breaker line side (T-1 secondary),0.48,40.58,26.95,full,52-F,3.424,2.0,VCB,32.0,609.6,90.95,360.1
-S2-MIN,CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,4.45,4.1,reduced,campus source protection (A-14),0.5,0.5,VCB,152.0,914.4,2.65,59.7
+S2-MIN,CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,4.45,4.1,reduced,52-M campus main (A-14),0.5,0.5,VCB,152.0,914.4,2.65,59.7
 S2-MIN,LIS-1,"600 A fused load-interrupter switch, line side of fuses",13.2,4.29,3.96,reduced,52-F,0.099,0.099,VCB,152.0,914.4,0.51,20.8
 S2-MIN,T1-PRI,T-1 primary terminals (load side of the LIS-1 fuses),13.2,4.29,3.96,reduced,F-T1,0.065,0.065,VCB,152.0,914.4,0.33,15.9
 S2-MIN,MSG-1,"480Y/277 V main switchgear, 3,000 A",0.48,32.92,23.13,full,MAIN-1,0.05,0.05,VCB,32.0,609.6,1.92,32.2

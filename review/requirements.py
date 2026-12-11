@@ -1,0 +1,71 @@
+"""Requirement lists for the owner's review file (PS-08), paraphrased from the public documents.
+
+SUCF Program Directive 26-2, Electrical Power System Study, Design & Construction, last revised June 2022.
+Onondaga County, Arc Flash Analysis for New Installations, version date 4/14/16.
+Each item: (id, document section, requirement paraphrased, where this study answers it).
+'Where' is filled with the deliverable that answers it; status is decided in review/build_review.py.
+"""
+
+SUCF = [
+    ("S1", "1.A.1", "Equipment rated for the available short-circuit current", "PS-02"),
+    ("S2", "1.A.1", "Distribution system selectively coordinated", "PS-03"),
+    ("S3", "1.A.1", "Arc-flash warning labels provided on electrical equipment", "PS-04 labels"),
+    ("S4", "1.A.3", "Separate study in design and in construction phases", "PS-08 scope of work"),
+    ("S5", "1.A.4", "Completed by a registered PE with 5 years of study experience", "Not met: portfolio study (stated on every page)"),
+    ("S6", "1.A.5", "Industry-recognized software (SKM or ETAP named as examples)", "EasyPower"),
+    ("S7", "1.B.1", "Report order: executive summary, short circuit, coordination, arc flash, one-line", "PS-07"),
+    ("S8", "1.B.2", "Report delivered as PDF", "PS-07"),
+    ("S9", "1.C.4", "Construction-phase specification: contents, timing with equipment submittals, resubmittal, electronic model files, settings applied, labels to NFPA 70/70E/ANSI Z535.4", "PS-08 scope of work"),
+    ("S10", "2.A.1.a", "One-line shows the utility's protective device serving the campus", "PS-01"),
+    ("S11", "2.A.1.b", "One-line shows campus MV main and feeder breakers to the building transformer", "PS-01"),
+    ("S12", "2.A.1.c", "One-line shows transformer primary protection", "PS-01"),
+    ("S13", "2.A.1.d", "Transformer kVA ratings, winding configuration, voltages and %Z", "PS-01"),
+    ("S14", "2.A.1.e", "Secondary main and distribution equipment with frame and trip ratings", "PS-01"),
+    ("S15", "2.A.1.f", "All cables: conductors per phase, material, size, length, conduit", "PS-01, PS-00"),
+    ("S16", "2.A.1.g", "Generators: kVA, power factor, voltage, %X\"d", "PS-01"),
+    ("S17", "2.A.1.h", "Automatic transfer switches with ampere ratings", "PS-01"),
+    ("S18", "2.A.1.i", "Motors 50 hp and larger", "PS-01"),
+    ("S19", "2.A.1.j", "Panelboards and switchboards: voltage, AIC, ampere rating, main device", "PS-01"),
+    ("S20", "2.A.1.k", "Available short circuit at each equipment bus", "PS-01, PS-02"),
+    ("S21", "2.A.1.l", "Alternate operating modes (generator, alternate source, interlocks)", "Scenarios S1-S3"),
+    ("S22", "2.B.1", "3-phase and phase-to-ground faults for the modes giving the highest currents", "PS-02"),
+    ("S23", "2.B.2", "Contributions from all sources (utility, generator, motors)", "PS-02"),
+    ("S24", "2.B.3", "Written assumptions and summary of results", "PS-00, PS-07"),
+    ("S25", "2.B.4", "Duty tabulated against equipment ratings, exceeded ratings identified", "PS-02"),
+    ("S26", "2.B.5", "Printouts of system data and calculated currents", "PS-00, PS-07 appendix"),
+    ("S27", "2.C.1", "Recommended settings for protective devices on the one-line", "PS-03 settings table"),
+    ("S28", "2.C.2", "Other protection (reverse power, undervoltage) evaluated where applicable", "PS-03 (none applicable: no paralleling)"),
+    ("S29", "2.C.3", "Balance of protection and service continuity", "PS-03 discussion"),
+    ("S30", "2.C.4", "Enough log-log TCC plots of series devices, extended to maximum fault current", "PS-03"),
+    ("S31", "2.C.5", "Benchmarks: transformer damage, FLA, inrush; cable damage; motor starting; max fault; generator decrement", "PS-03"),
+    ("S32", "2.C.6", "Currents plotted at a suitable voltage", "PS-03"),
+    ("S33", "2.C.7", "Partial one-line with each plotted device labelled", "PS-03"),
+    ("S34", "2.C.8", "Device manufacturer, model, setting ranges and recommended settings on each plot", "PS-03"),
+    ("S35", "2.C.9", "Settings table, new vs existing identified", "PS-03"),
+    ("S36", "2.C.10", "Discussion: approach, special considerations, assumptions, evaluation, NEC selective coordination (emergency, legally required standby, fire pump, elevators), recommendations", "PS-03"),
+    ("S37", "2.D.1", "Arc flash per latest IEEE 1584: incident energy, boundaries, label data per NFPA 70/70E", "PS-04"),
+    ("S38", "2.D.2", "Arc flash done with the short-circuit and coordination studies", "PS-04"),
+    ("S39", "2.D.3", "Tabular results: equipment, location, bolted and arcing current, boundary, PPE, incident energy", "PS-04"),
+    ("S40", "2.D.4", "Worst-case arc-flash conditions, and how they differ from worst-case bolted fault", "PS-04"),
+    ("S41", "2.D.5", "Recommendations to reduce incident energy", "PS-04 mitigation"),
+]
+
+ONONDAGA = [
+    ("O1", "intro", "Meets NFPA 70E 130.3 and Annex D, IEEE 1584 formulas, OSHA 1910.132(d)", "PS-04"),
+    ("O2", "intro", "Studies by a NYS registered professional electrical engineer", "Not met: portfolio study"),
+    ("O3", "A", "Field data collection", "Out of scope (fictional system); inputs in PS-00"),
+    ("O4", "B.1", "Short circuit per ANSI C37 and IEEE 141 with equipment evaluation", "PS-02"),
+    ("O5", "B.2", "Coordination per IEEE 242", "PS-03"),
+    ("O6", "B.3", "Incident energy, PPE, approach and arc-flash boundaries, labels, clearing times", "PS-04"),
+    ("O7", "B.4", "County standard software is SKM", "Not met: EasyPower (study types carry over)"),
+    ("O8", "B.5", "Minimum and maximum fault scenarios, labels from the highest value", "S1-MAX, S2-MIN"),
+    ("O9", "B.6", "Settings review for every location at 8.0 cal/cm2 or more", "PS-04 mitigation review"),
+    ("O10", "B.7", "Infrequent situations (generator running) modelled separately, mitigation or safety-plan changes", "S3-GEN"),
+    ("O11", "C", "Label content: description, voltage, boundary, incident energy, working distance, PPE incl. gloves, approach distances, bus and device, bolted fault, date, provider", "PS-04 label table"),
+    ("O12", "C", "Label count rules: one per panel/disconnect, per MCC section, per switchboard and switchgear section, per MV switch section", "PS-04 label table"),
+    ("O13", "E", "Labels at all distribution panels regardless of energy", "PS-04 label table"),
+    ("O14", "F", "One-line drawings in AutoCAD in addition to the model one-line", "Partly: model one-line only (AutoCAD not installed); stretch item"),
+    ("O15", "G", "Physical condition assessment with photos", "Out of scope (fictional system)"),
+    ("O16", "H.1", "Report: approach boundaries, PPE description, scenarios, one-lines, generator results, utility data, fault data, AF summary, label locations, mitigation summary, input data report", "PS-07, PS-04"),
+    ("O17", "H.3", "Electronic model files and Excel exports", "Repository (model file only if the licence allows)"),
+]
