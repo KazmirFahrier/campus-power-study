@@ -128,7 +128,6 @@ def build_story():
     wc = rd(os.path.join(ROOT, "arc-flash", "PS-04_Arc_Flash_Worst_Case.csv"))
     mit = rd(os.path.join(ROOT, "arc-flash", "PS-04_Mitigation.csv"))
     cp = rd(os.path.join(ROOT, "calcs", "out", "conductor_protection.csv"))
-    ep_present = sc_src == "EasyPower"
 
     s = []
     # ---------------- cover
@@ -142,7 +141,7 @@ def build_story():
           Spacer(1, 0.6 * inch),
           Paragraph(f"Fictional four-story science building, fictional State campus, upstate New York<br/>"
                     f"13.2 kV campus service, 2,000 kVA transformer, 480Y/277 V and 208Y/120 V, 500 kW standby generator<br/><br/>"
-                    f"Prepared by {AUTHOR} &nbsp;|&nbsp; {DATE} &nbsp;|&nbsp; Revision 0",
+                    f"Prepared by {AUTHOR} &nbsp;|&nbsp; {DATE} &nbsp;|&nbsp; Revision 1",
                     ParagraphStyle("C", parent=B, alignment=TA_CENTER)),
           Spacer(1, 1.2 * inch),
           Paragraph(f"<b>{NOTE}</b> This is self-directed study work. It is not engineering experience, it is not "
@@ -150,10 +149,8 @@ def build_story():
                     "require a licensed professional engineer to perform the study.",
                     ParagraphStyle("W", parent=B, alignment=TA_CENTER, textColor=colors.HexColor("#C00000"))),
           Spacer(1, 0.2 * inch),
-          Paragraph(("Results source: EasyPower (learning license), checked against an independent per-unit hand "
-                     "model (PS-06)." if ep_present else
-                     "Results source in this revision: the independent per-unit hand model (PS-06). The EasyPower "
-                     "results replace these tables when the EasyPower model is run; PS-06 records the comparison."),
+          Paragraph(f"Short circuit results: {sc_src}. Arc flash results: {af_src}. "
+                    "Section 6 records the status of the independent comparison.",
                     ParagraphStyle("R", parent=SM, alignment=TA_CENTER)),
           PageBreak()]
 
@@ -173,10 +170,15 @@ def build_story():
     req = [r for r in co if r["requirement"].startswith("NEC")]
     req_ok = [r for r in req if r["result"].startswith("selective")]
     req_tab = [r for r in req if r["result"].startswith("overlap")]
+    fault = msg["S1-MAX"]
+    adjusted_three_phase = float(fault["i3_sym_ka"]) * float(fault["mf"])
+    sbp = {r["scenario"]: r for r in af if r["location"] == "SBP-1"}
+    utility, generator = sbp["S1-MAX"], sbp["S3-GEN"]
     bullets = [
-        f"<b>Equipment duty.</b> The maximum three-phase fault at MSG-1 is {f1(msg['S1-MAX']['i3_sym_ka'])} kA "
-        f"(X/R {msg['S1-MAX']['xr']}), {f1(msg['S1-MAX']['duty_ka_adj'])} kA after the asymmetry adjustment for the "
-        "power-breaker test X/R. That exceeds a 42 kA rating, so MSG-1, DP-1, MCC-1 and the 480 V feeders are specified at 65 kA. "
+        f"<b>Equipment duty.</b> At MSG-1 on maximum utility power, the three phase symmetrical current is "
+        f"{fault['i3_sym_ka']} kA (about {adjusted_three_phase:.2f} kA adjusted). The line to ground fault "
+        f"governs at {fault['ilg_sym_ka']} kA symmetrical and {float(fault['duty_ka_adj']):.2f} kA adjusted "
+        f"(X/R {fault['xr']}). This exceeds 42 kA. The study specifies 65 kA gear for the 480 V distribution. "
         + ("Every other bus is within its rating except: " + "; ".join(
             f"{r['bus']} ({r['scenario']}) {f1(r['duty_ka_adj'])} kA on a {f1(r['rating_ka'])} kA rating" for r in fails)
            + ". Recommendation: raise the RP-1 panel to 22 kA (or 14 kA fully rated) or lengthen C-RP1. "
@@ -192,11 +194,11 @@ def build_story():
         "240.87, CB-G1 ERMS, a 52-F maintenance group and an arc-flash relay at MSG-1) bring every location below 8 "
         f"cal/cm²; MSG-1 drops from {f1([r for r in wc if r['location']=='MSG-1'][0]['ie_cal_cm2'])} to "
         f"{f1([r for r in wc if r['location']=='MSG-1'][0]['maintenance_ie_cal_cm2'])} cal/cm².",
-        "<b>Lower fault current is not always safer.</b> On the generator (S3-GEN) the arcing current at EDP-1 is "
-        "below CB-G1's short-time pickup, so the breaker clears on its long-time curve and EDP-1 reaches "
-        f"{f1([r for r in af if r['scenario']=='S3-GEN' and r['location']=='EDP-1'][0]['ie_cal_cm2'])} cal/cm², "
-        "more than on the utility. The short-time pickup cannot be lowered without losing selective coordination "
-        "with the emergency feeders, which is why the generator breaker gets a maintenance switch.",
+        f"<b>Source comparison at SBP-1.</b> Maximum utility power gives {utility['ie_cal_cm2']} cal/cm² "
+        f"with {utility['clearing_device']} clearing in {utility['t_clear_s']} s. On generator power, "
+        f"{generator['clearing_device']} has a modeled clearing time of {generator['t_clear_s']} s at the lower "
+        f"arcing current. Applying the {generator['t_used_s (2 s cap)']} s exposure duration gives "
+        f"{generator['ie_cal_cm2']} cal/cm² at the same panel and working distance.",
         f"<b>Load flow.</b> T-1 carries {f1(t1['kva'])} kVA ({f1(t1['loading_pct (source: pf)'])}% of 2,000 kVA) and G-1 "
         f"{g1_kva:.0f} kVA ({100 * g1_kva / S.GENERATOR['kva']:.0f}% of 625 kVA), matching the plan's 70% and 60% targets. "
         f"The lowest bus voltage is {float(vmin['v_pu']):.3f} pu at {vmin['bus']} ({vmin['scenario']}), with T-1 and T-2 "
@@ -354,8 +356,8 @@ def build_story():
     s.append(Paragraph(
         "An independent per-unit model (calcs/network.py: bus impedance matrix with sequence networks, Newton-Raphson load "
         "flow, IEEE 1584-2018 through the open-source arcflash library verified against the standard's Annex D examples) "
-        "checks the EasyPower results. The workbook PS-06 carries live per-unit fault calculations at MSG-1, DP-2 and "
-        "EDP-1, transformer full-load currents, a feeder voltage drop and an arc-flash check, with the EasyPower values "
+        "supplies the reference values for comparison. The workbook PS-06 carries live per-unit fault calculations at MSG-1, DP-2 and "
+        "EDP-1, transformer full-load currents, a feeder voltage drop and an arc-flash check, with fields for EasyPower values "
         "beside them. The plan's gate: three bus fault currents within about 5%, or the difference explained.", B))
     cmp_path = os.path.join(ROOT, "easypower", "comparison.csv")
     if os.path.exists(cmp_path):
@@ -364,10 +366,11 @@ def build_story():
     else:
         s.append(Paragraph("EasyPower comparison: pending the EasyPower run (easypower/comparison.csv).", SM))
     s.append(Paragraph("7. One-line diagram (PS-01)", H1))
-    s.append(Paragraph(
-        "The EasyPower one-line follows, showing source protection, transformers with impedance, cables, the generator, "
-        "the transfer switches, motors of 50 hp and above, panels with ratings and the fault current at each bus, as "
-        "SUCF 26-2 lists.", B))
+    if os.path.isfile(os.path.join(ROOT, "easypower", "one-line.pdf")):
+        s.append(Paragraph("The EasyPower one line is appended to this report.", B))
+    else:
+        s.append(Paragraph("The PS-01 data entry sheet is available in the repository. "
+                           "The EasyPower one line export is pending.", B))
     return s, tcc_marker
 
 

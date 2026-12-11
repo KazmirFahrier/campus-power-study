@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "model"))
 import system as S  # noqa: E402
 
-L = ["# EasyPower data-entry sheet (PS-01 model)", "",
+L = ["# PS-01 inputs for EasyPower data entry", "",
      "Generated from model/system.py. Enter items in this order; names match the hand-check model so results compare 1:1.",
      "Portfolio study of a fictional system. Not a sealed engineering study.", ""]
 

@@ -75,17 +75,17 @@ SUCF_STATUS = {
     "S37": ("Met", "IEEE 1584-2018; label data per NFPA 70E 130.5(H)."),
     "S38": ("Met", ""),
     "S39": ("Met", "Bolted and arcing current, clearing device and time, energy, boundary."),
-    "S40": ("Met", "Generator case is worse than the utility case at EDP-1; explained."),
+    "S40": ("Met", "SBP-1: 10.98 cal/cm2 on generator power versus 0.82 on maximum utility power; see PS-07."),
     "S41": ("Met", "Mitigation review for every location at 8 cal/cm2 or more."),
 }
 ONON_STATUS = {
     "O1": ("Met", ""), "O2": ("Not met", "Portfolio study."), "O3": ("Not applicable", "Fictional system."),
     "O4": ("Met", "ANSI C37 method."), "O5": ("Met", "IEEE 242 practice."), "O6": ("Met", ""),
-    "O7": ("Not met", "EasyPower used; the County names SKM."), "O8": ("Met", "S1-MAX and S2-MIN; labels from the highest."),
+    "O7": ("Not met", "The County specifies SKM. The published results use the independent model."), "O8": ("Met", "S1-MAX and S2-MIN; labels from the highest."),
     "O9": ("Met", "Mitigation table PS-04."), "O10": ("Met", "S3-GEN."),
     "O11": ("Met", "Labels carry each listed item."), "O12": ("Partly met", "One label per bus; section counts need the real equipment."),
     "O13": ("Met", "Every panel labelled, including those under 1.2 cal/cm2."),
-    "O14": ("Partly met", "Model one-line only."), "O15": ("Not applicable", "Fictional system."),
+    "O14": ("Partly met" if EP else PENDING_EP, "See PS-01 for the model one line export status."), "O15": ("Not applicable", "Fictional system."),
     "O16": ("Met" if EP else PENDING_EP, "Report contents; input data report from EasyPower."),
     "O17": ("Partly met", "CSV results and the Excel data book in the repository; model file only if the licence allows."),
 }
@@ -94,8 +94,8 @@ COMMENTS = [
     # id, reference, reviewer's comment, consultant's response, status
     ("C-1", "PS-02, RP-1", "RP-1 duty 10.5 kA exceeds its 10 kA rating (NEC 110.9). Provide a higher rating or a tested series combination.",
      "Recommend 22 kA (or 14 kA fully rated) for RP-1; series rating not used.", "Open: design change"),
-    ("C-2", "PS-02, MSG-1", "MSG-1 adjusted duty 42.1 kA. Confirm 65 kA equipment and the X/R basis.",
-     "X/R 7.5 against the 6.6 test X/R for power breakers; 65 kA specified for MSG-1, DP-1, MCC-1, CH-1.", "Closed"),
+    ("C-2", "PS-02, MSG-1", "MSG-1 line to ground adjusted duty is 42.10 kA. Confirm 65 kA equipment and the X/R basis.",
+     "Three phase duty is 41.68 kA adjusted. The line to ground case governs; 65 kA specified for MSG-1, DP-1, MCC-1, CH-1.", "Closed"),
     ("C-3", "PS-04, T1-SEC", "MSG-1 main line side is above 40 cal/cm2 because only the 13.2 kV devices see it. What is the plan?",
      "Arc-flash relay AFR-MSG1 trips 52-F (4 cal/cm2 in maintenance mode); until installed, de-energized work only. DANGER label.", "Closed with action"),
     ("C-4", "PS-03, 3.3", "Five emergency/standby pairs overlap in the molded-case instantaneous region. NEC 700.32 and 701.32 need proof.",
@@ -180,7 +180,7 @@ def main():
         cw.writerow(["id", "section", "requirement (paraphrased)", "answered by", "status", "reviewer note"])
         cw.writerows(rows_s + rows_o)
     s = [Paragraph("PS-08 Owner's review file", H1),
-         Paragraph(f"Campus science building power system study, revision 0. Reviewed {DATE} by K. Fahrier, written as the "
+         Paragraph(f"Campus science building power system study, revision 1. Reviewed {DATE} by K. Fahrier, written as the "
                    "State owner's reviewer (the role of an SUCF or OGS engineer overseeing a consultant). Requirements are "
                    "paraphrased from SUCF Program Directive 26-2 (June 2022) and Onondaga County's 'Arc Flash Analysis for "
                    f"New Installations' (April 2016). <b>{NOTE}</b>", B)]

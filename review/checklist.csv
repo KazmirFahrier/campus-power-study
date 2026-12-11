@@ -38,7 +38,7 @@ S36,2.C.10,"Discussion: approach, special considerations, assumptions, evaluatio
 S37,2.D.1,"Arc flash per latest IEEE 1584: incident energy, boundaries, label data per NFPA 70/70E",PS-04,Met,IEEE 1584-2018; label data per NFPA 70E 130.5(H).
 S38,2.D.2,Arc flash done with the short-circuit and coordination studies,PS-04,Met,
 S39,2.D.3,"Tabular results: equipment, location, bolted and arcing current, boundary, PPE, incident energy",PS-04,Met,"Bolted and arcing current, clearing device and time, energy, boundary."
-S40,2.D.4,"Worst-case arc-flash conditions, and how they differ from worst-case bolted fault",PS-04,Met,Generator case is worse than the utility case at EDP-1; explained.
+S40,2.D.4,"Worst-case arc-flash conditions, and how they differ from worst-case bolted fault",PS-04,Met,SBP-1: 10.98 cal/cm2 on generator power versus 0.82 on maximum utility power; see PS-07.
 S41,2.D.5,Recommendations to reduce incident energy,PS-04 mitigation,Met,Mitigation review for every location at 8 cal/cm2 or more.
 O1,intro,"Meets NFPA 70E 130.3 and Annex D, IEEE 1584 formulas, OSHA 1910.132(d)",PS-04,Met,
 O2,intro,Studies by a NYS registered professional electrical engineer,Not met: portfolio study,Not met,Portfolio study.
@@ -46,14 +46,14 @@ O3,A,Field data collection,Out of scope (fictional system); inputs in PS-00,Not 
 O4,B.1,Short circuit per ANSI C37 and IEEE 141 with equipment evaluation,PS-02,Met,ANSI C37 method.
 O5,B.2,Coordination per IEEE 242,PS-03,Met,IEEE 242 practice.
 O6,B.3,"Incident energy, PPE, approach and arc-flash boundaries, labels, clearing times",PS-04,Met,
-O7,B.4,County standard software is SKM,Not met: EasyPower (study types carry over),Not met,EasyPower used; the County names SKM.
+O7,B.4,County standard software is SKM,PS-07 results source,Not met,The County specifies SKM. The published results use the independent model.
 O8,B.5,"Minimum and maximum fault scenarios, labels from the highest value","S1-MAX, S2-MIN",Met,S1-MAX and S2-MIN; labels from the highest.
 O9,B.6,Settings review for every location at 8.0 cal/cm2 or more,PS-04 mitigation review,Met,Mitigation table PS-04.
 O10,B.7,"Infrequent situations (generator running) modelled separately, mitigation or safety-plan changes",S3-GEN,Met,S3-GEN.
 O11,C,"Label content: description, voltage, boundary, incident energy, working distance, PPE incl. gloves, approach distances, bus and device, bolted fault, date, provider",PS-04 label table,Met,Labels carry each listed item.
 O12,C,"Label count rules: one per panel/disconnect, per MCC section, per switchboard and switchgear section, per MV switch section",PS-04 label table,Partly met,One label per bus; section counts need the real equipment.
 O13,E,Labels at all distribution panels regardless of energy,PS-04 label table,Met,"Every panel labelled, including those under 1.2 cal/cm2."
-O14,F,One-line drawings in AutoCAD in addition to the model one-line,Partly: model one-line only (AutoCAD not installed); stretch item,Partly met,Model one-line only.
+O14,F,One-line drawings in AutoCAD in addition to the model one-line,PS-01 deliverable status,Pending EasyPower,See PS-01 for the model one line export status.
 O15,G,Physical condition assessment with photos,Out of scope (fictional system),Not applicable,Fictional system.
 O16,H.1,"Report: approach boundaries, PPE description, scenarios, one-lines, generator results, utility data, fault data, AF summary, label locations, mitigation summary, input data report","PS-07, PS-04",Pending EasyPower,Report contents; input data report from EasyPower.
 O17,H.3,Electronic model files and Excel exports,Repository (model file only if the licence allows),Partly met,CSV results and the Excel data book in the repository; model file only if the licence allows.

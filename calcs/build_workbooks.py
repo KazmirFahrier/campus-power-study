@@ -55,7 +55,7 @@ def data_book(path):
         ("System", "Fictional four-storey campus science building, upstate New York; campus 13.2 kV to 480Y/277 V and 208Y/120 V"),
         ("Generated from", "model/system.py (single source of truth); regenerate with calcs/build_workbooks.py"),
         ("Codes", "2025 Uniform Code of NYS (site outside NYC) with the NEC edition it references; NFPA 70E-2027; IEEE 1584-2018"),
-        ("Status", "Inputs fixed for the EasyPower model; EasyPower library device models are listed on the Devices sheet"),
+        ("Status", "Inputs for EasyPower data entry. The Devices sheet identifies library selections still pending."),
     ], [18, 110], first=True)
     sheet(wb, "Assumptions", ["No.", "Assumption"], [(a.split(" ", 1)[0], a.split(" ", 1)[1]) for a in S.ASSUMPTIONS]
           ,

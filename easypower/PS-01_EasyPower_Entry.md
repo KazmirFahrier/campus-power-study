@@ -1,4 +1,4 @@
-# EasyPower data-entry sheet (PS-01 model)
+# PS-01 inputs for EasyPower data entry
 
 Generated from model/system.py. Enter items in this order; names match the hand-check model so results compare 1:1.
 Portfolio study of a fictional system. Not a sealed engineering study.
