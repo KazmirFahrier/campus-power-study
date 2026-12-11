@@ -214,15 +214,16 @@ LOADS = [
 # ---------------------------------------------------------------------------------------------
 DEVICES = [
     # name,     type,    line,          load,      frame/rating, settings dict
-    ("52-F",   "relay",  "CAMPUS-13.2", "LIS-1",   1200, {"ct": 200, "pickup_a": 200, "curve": "EI", "td": 2.0,
-                                                          "inst_a": 2000, "breaker_cycles": 5}),
+    ("52-F",   "relay",  "CAMPUS-13.2", "LIS-1",   1200, {"ct": 400, "pickup_a": 400, "curve": "EI", "td": 5.0,
+                                                          "inst_a": 4000, "breaker_cycles": 5,
+                                                          "maint_inst_a": 1500}),   # maintenance setting group (arc flash)
     ("F-T1",   "fuse",   "LIS-1",       "T1-PRI",  150,  {"type": "E-rated, standard speed", "e": 150}),
     ("MAIN-1", "lvpcb",  "MSG-1",       "MSG-1",   3000, {"ltpu": 1.0, "ltd": 12, "stpu": 4.0, "std": 0.3,
                                                           "inst": None, "ermx": 2.5, "gf_pu": 1200, "gf_d": 0.3}),
     ("CB-CH1", "lvpcb",  "MSG-1",       "CH-1",    600,  {"ltpu": 1.0, "ltd": 6, "stpu": 6.0, "std": 0.2, "inst": 12.0}),
     ("CB-MCC1","lvpcb",  "MSG-1",       "MCC-1",   800,  {"ltpu": 1.0, "ltd": 6, "stpu": 5.0, "std": 0.2, "inst": None}),
     ("CB-DP1", "lvpcb",  "MSG-1",       "DP-1",    1200, {"ltpu": 1.0, "ltd": 6, "stpu": 5.0, "std": 0.2, "inst": None,
-                                                          "ermx": 3.0}),
+                                                          "ermx": 3.0, "gf_pu": 600, "gf_d": 0.1}),   # GF: optional (NEC 215.10 Ex. 2), for selectivity with MAIN-1
     ("CB-T2",  "mccb",   "MSG-1",       "T2-PRI",  500,  {"inst_x": 10}),
     ("CB-SBN", "mccb",   "MSG-1",       "ATS-SB:N", 400, {"inst_x": 10}),
     ("CB-OSN", "mccb",   "MSG-1",       "ATS-OS:N", 400, {"inst_x": 10}),
@@ -232,13 +233,14 @@ DEVICES = [
     ("CB-LP2", "mccb",   "DP-1",        "LP-2",    225,  {"inst_x": 10}),
     ("CB-LP3", "mccb",   "DP-1",        "LP-3",    225,  {"inst_x": 10}),
     ("CB-T3",  "mccb",   "DP-1",        "T3-PRI",  175,  {"inst_x": 10}),
-    ("MAIN-DP2","mccb",  "T2-SEC",      "DP-2",    1000, {"inst_x": 8}),
+    ("MAIN-DP2","mccb",  "T2-SEC",      "DP-2",    1000, {"inst_x": 5}),    # arc flash: was 8x (20.8 cal/cm2 at DP-2)
     ("CB-RP1", "mccb",   "DP-2",        "RP-1",    225,  {"inst_x": 10}),
     ("CB-RP2", "mccb",   "DP-2",        "RP-2",    225,  {"inst_x": 10}),
     ("CB-RP3", "mccb",   "DP-2",        "RP-3",    225,  {"inst_x": 10}),
     ("CB-RP4", "mccb",   "DP-2",        "RP-4",    225,  {"inst_x": 10}),
-    ("MAIN-LAB1","mccb", "T3-SEC",      "LAB-1",   400,  {"inst_x": 10}),
-    ("CB-G1",  "lvpcb",  "G-1",         "G-1",     800,  {"ltpu": 1.0, "ltd": 6, "stpu": 2.0, "std": 0.1, "inst": None}),
+    ("MAIN-LAB1","mccb", "T3-SEC",      "LAB-1",   400,  {"inst_x": 5}),    # arc flash: was 10x (8.8 cal/cm2 at LAB-1)
+    ("CB-G1",  "lvpcb",  "G-1",         "G-1",     800,  {"ltpu": 1.0, "ltd": 12, "stpu": 5.0, "std": 0.2, "inst": None,
+                                                          "ermx": 1.5}),   # STPU above the EDP-1 feeder MCCB inst (NEC 700.32/701.32); ERMS for arc flash
     ("CB-LSE", "mccb",   "EDP-1",       "ATS-LS:E", 150, {"inst_x": 10}),
     ("CB-SBE", "mccb",   "EDP-1",       "ATS-SB:E", 400, {"inst_x": 10}),
     ("CB-OSE", "mccb",   "EDP-1",       "ATS-OS:E", 400, {"inst_x": 10}),
@@ -251,6 +253,12 @@ DEVICES = [
     ("MAIN-OSP2","mccb", "TOS-SEC",     "OSP-2",   225,  {"inst_x": 10}),
 ]
 
+# Arc-flash detection (light plus current) relays used in maintenance mode only: sensors in the listed
+# arc-flash locations trip the named breaker. Clearing time = 5 ms detection + breaker operating time.
+ARC_FLASH_RELAYS = [
+    # name,      locations,              trips,  detection s, breaker s
+    ("AFR-MSG1", ["T1-SEC", "MSG-1"],    "52-F", 0.005,       5 / 60.0),
+]
 # ---------------------------------------------------------------------------------------------
 # Operating scenarios (plan: maximum, minimum, generator)
 # ---------------------------------------------------------------------------------------------
@@ -291,4 +299,6 @@ ASSUMPTIONS = [
     "A-12 208 V equipment is calculated with the IEEE 1584-2018 model like the rest (the 2018 edition removed the 125 kVA exemption); results are reported, not assumed zero.",
     "A-13 Out of scope (plan): 13.2 kV ground-fault protection, harmonics, stability, grounding design and field data collection.",
     "A-14 Campus side (fictional, for the one-line and the arc-flash result at the campus bus only): the utility's 13.2 kV service device and the campus main breaker 52-M are upstream of the campus bus; 52-M relay is taken as definite time 0.40 s plus a 5-cycle breaker, 0.5 s total clearing. Real values come from the campus.",
+    "A-15 Arc flash at a panel or switchboard bus is cleared by that equipment's own main breaker (main taken as isolated from the bus); the line side of a main is a separate location cleared by the upstream device (T1-SEC is the MSG-1 example). The EasyPower model uses the same choice.",
+    "A-16 Settings in this file are the study's recommended settings. 52-F and CB-G1 were set for selective coordination (52-F above the T-1 fuses; CB-G1 short-time pickup above the EDP-1 feeder instantaneous trips, NEC 700.32 and 701.32). Maintenance-mode settings (MAIN-1 and CB-DP1 ERMS per NEC 240.87, CB-G1 ERMS, the 52-F maintenance group and arc-flash relay AFR-MSG1) apply only while someone works on energized equipment.",
 ]

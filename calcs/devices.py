@@ -23,10 +23,12 @@ MCCB_INST_CLEAR = 0.025   # s, molded-case breaker instantaneous total clearing 
 STD_MARGIN = 0.05         # s, added to the short-time delay band setting for total clearing
 
 
-def relay_time(I_a, st):
-    """I_a in primary amperes."""
+def relay_time(I_a, st, maint=False):
+    """I_a in primary amperes. In maintenance mode the relay uses its maintenance setting group
+    (a lower instantaneous pickup, maint_inst_a) when one is set."""
     t_brk = st["breaker_cycles"] / 60.0
-    if st.get("inst_a") and I_a >= st["inst_a"]:
+    inst = st.get("maint_inst_a") if (maint and st.get("maint_inst_a")) else st.get("inst_a")
+    if inst and I_a >= inst:
         return 0.016 + t_brk
     M = I_a / st["pickup_a"]
     if M <= 1.0:
@@ -78,7 +80,7 @@ def trip_time(dev, I_ka, maint=False):
     name, typ, line, load, frame, st = dev
     I_a = I_ka * 1000.0
     if typ == "relay":
-        return relay_time(I_a, st)
+        return relay_time(I_a, st, maint)
     if typ == "fuse":
         return fuse_time(I_a, st)
     if typ == "lvpcb":
