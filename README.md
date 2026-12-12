@@ -13,7 +13,7 @@ and an owner's review file checks it against that directive and Onondaga County'
 | ID | Deliverable | File |
 |---|---|---|
 | PS-00 | Data book: every input with its source, 16 numbered assumptions | [calcs/PS-00_Data_Book.xlsx](calcs/PS-00_Data_Book.xlsx) |
-| PS-01 | EasyPower 2026 model | [Scenario models](easypower/model/), [one line](easypower/one-line.pdf), [import CSVs](easypower/import/), [data entry sheet](easypower/PS-01_EasyPower_Entry.md) |
+| PS-01 | EasyPower 2026 model | [Scenario models](easypower/model/), [one line](easypower/one-line.pdf), [fault study detail sheet](easypower/one-line-detail.pdf), [import CSVs](easypower/import/), [data entry sheet](easypower/PS-01_EasyPower_Entry.md) |
 | PS-02 | Short-circuit and equipment duty | section 2 of the report; [calcs/out/short_circuit.csv](calcs/out/short_circuit.csv) |
 | PS-03 | Coordination: 10 time-current plots, settings, selective coordination | [tcc/](tcc/) |
 | PS-04 | Arc flash (EasyPower results): worst case, mitigation, 36 sample labels | [arc-flash/](arc-flash/) |
@@ -41,8 +41,7 @@ and an owner's review file checks it against that directive and Onondaga County'
     had under 1.2: the reduced arc current is below the breakers' instantaneous pickups. Mitigation is recommended
     and still to be modelled.
   - At SBP-1: 0.6 cal/cm² on maximum utility power and 8.1 cal/cm² on generator power (2 s cap).
-- **Open difference:** on the generator, EasyPower's fault current is about 19% below the hand model with the same
-  data; to be settled with the vendor's generator data (review comment C-15).
+- **Generator check:** EDP-1 is 4.24 kA in EasyPower versus 5.26 kA in the original hand check. Matching the selected generator type's momentary reactance gives 4.29 kA by hand. C-15 tracks confirmation of the winding and reactances from vendor data. [Comparison notes](easypower/comparison_notes.md)
 - **Load flow:** T-1 is loaded to 72% and G-1 to 58%. The lowest bus voltage is 0.966 pu. A 50 hp smoke exhaust
   fan starting on the generator dips the generator bus by 12%.
 - **NEC 240.4:** two conductors were found under their breakers and corrected.
