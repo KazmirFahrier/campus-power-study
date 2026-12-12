@@ -1,2 +1,2 @@
 ID Name,AC/DC,Status,No of Phases,Service,To Bus ID,Rated kV,Conn,Rating,Rating Unit,Type,Power Factor,Efficiency,RPM,X''dv,X'dv,X0v,Xd
-G1-GEN,AC,On,3,3PH-4W,G1-TERM,0.48,YG,625.0,kVA,SYN-SP,0.8,0.95,1800,15.0,25,7.000000000000001,250
+G1-GEN,AC,On,3,3PH-4W,G1-TERM,0.48,YG,625.0,kVA,SYN-SPA,0.8,0.95,1800,15.0,25,7.000000000000001,250

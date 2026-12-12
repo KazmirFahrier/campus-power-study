@@ -80,7 +80,7 @@ def draw(path):
     label(471, 386, "CB-G1   /   800 A")
     label(471, 356, "G-1 output bus")
     label(471, 327, "C-G1   /   75 ft to standby switchboard")
-    bus(x, 282, "EDP-1", "480 V", "4.24", green)
+    bus(x, 282, "EDP-1", "480 V", "5.21", green)
     line(x, 282, 225, green)
     sheet.line(x - 5, 232, x, 225)
     sheet.line(x + 5, 232, x, 225)

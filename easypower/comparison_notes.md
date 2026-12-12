@@ -4,16 +4,15 @@ EasyPower 2026 (26.0.0.8341, Advanced) ran the three scenarios from one-line fil
 
 **Fault-current gate (plan: within about 5%).** Half-cycle symmetrical bus faults: MSG-1 39.92 kA versus 40.58 (-1.6%), DP-2 14.40 versus 14.36 (+0.3%), CAMPUS-13.2 11.07 versus 11.08 and LIS-1 10.19 versus 10.11 in S1-MAX; S2-MIN agrees as closely. The gate is met on the utility source. The generator case is assessed separately below.
 
-**Generator fault at EDP-1 (S3-GEN).** With the utility disconnected, the published EasyPower half cycle result is 4.2402 kA. The original hand check is 5.2616 kA, a 19.4% difference relative to the hand value. The native generator record stores 0.625 MVA, 0.48 kV, X/R of 12, subtransient reactance of 15% and transient reactance of 25%. The generator import specifies SYN-SP, a salient pole machine without an amortisseur winding. For this type the ANSI momentary calculation uses 0.75 times transient reactance. That gives 18.75% on the 625 kVA base. The hand check used 15% on that same base. [EasyPower generator impedance reference](https://help.easypower.com/ezp/10.5/Content/13_Database_Technical_Ref/Generator/Impedance_Tab.htm)
+**Generator fault at EDP-1 (S3-GEN), C-15 closed.** The first EasyPower run gave 4.24 kA at EDP-1 against 5.26 kA in the hand model (-19%). The cause was an input error in the import: the generator type was SYN-SP, a salient-pole machine without amortisseur (damper) windings, for which EasyPower uses 0.75 X'd (18.75%) in the ANSI momentary network instead of X"d (15%) ([EasyPower generator impedance reference](https://help.easypower.com/ezp/10.5/Content/13_Database_Technical_Ref/Generator/Impedance_Tab.htm)). A hand network with 18.75% gave 4.29 kA, which confirmed the mechanism. Two checks in EasyPower settled it: changing X"d alone did not change the result (so X"d was not in use), and setting the type to SYN-SPA (salient pole with amortisseur, the normal construction of a standby genset) gave the values below. The scenario files and the import now use SYN-SPA (type code 65).
 
-Changing only the generator reactance in the hand network gives the following three phase symmetrical currents in kA.
-
-| Location | Original hand model, 15% | Matched hand model, 18.75% | EasyPower |
+| Location | Hand model (X"d 15%) | EasyPower, SYN-SPA | Difference |
 |---|---:|---:|---:|
-| G-1 output bus | 5.357 | 4.354 | 4.287 |
-| EDP-1 after C-G1 | 5.262 | 4.294 | 4.240 |
+| G-1 output bus | 5.36 kA | 5.29 kA | -1.4% |
+| EDP-1 after C-G1 | 5.26 kA | 5.21 kA | -0.9% |
+| SBP-1 | 5.16 kA | 5.13 kA | -0.6% |
 
-The matched check explains about 95% of the original EDP-1 gap. EasyPower is 1.25% below the matched hand result, within the study's 5% comparison target. The remaining difference is already present at G-1 and has not been isolated. The original comparison remains in the workbook for traceability. To reproduce the sensitivity, evaluate `short_circuit(Net("S3-GEN", gen_xd=0.1875))` in `calcs/network.py` and read `i3_ka` at both buses. C-15 remains open for confirmation of the actual machine winding and reactances from vendor data.
+The 5% gate is now met on the generator as well. The higher generator current changes the generator-source arc flash: SBP-1 on generator power is 10.3 cal/cm2 at 18 in (2 s cap), up from 8.1. The construction-phase study should still use the vendor's X"d and decrement data.
 
 **Branch buses read 5 to 13% higher in EasyPower** (LP-1, RP-1, EV-1, SEF-1). EasyPower's cable library uses conductor resistance at its 50 C operating temperature and a lower reactance than the hand model's NEC Chapter 9 Table 9 values at 75 C (4 AWG: 0.283 versus 0.31 ohm/1000 ft). The hand model is the conservative side for interrupting duty only where it is higher; the EasyPower values are used for the duty tables' cross-check.
 

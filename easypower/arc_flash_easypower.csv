@@ -67,17 +67,17 @@ S2-MIN,TLS-PRI,TX-LS primary terminals,0.48,9.836,7.312,EasyPower,CB-TLS,0.014,0
 S2-MIN,TLS-SEC,TX-LS secondary terminals (line side of the LS-2 main),0.208,2.176,0.832,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,3.8,37.1
 S2-MIN,TOS-PRI,TX-OS primary terminals,0.48,19.154,14.311,EasyPower,CB-TOS,0.013,0.013,VCB,32,457.2,0.5,10
 S2-MIN,TOS-SEC,TX-OS secondary terminals (line side of the OSP-2 main),0.208,4.866,1.993,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,9.5,65.8
-S3-GEN,EDP-1,"Emergency/standby switchboard, 800 A",0.48,2.642,1.843,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,609.6,5.5,62
-S3-GEN,EV-1,Elevator EV-1 disconnect (40 hp),0.48,3.097,2.178,EasyPower,CB-EV1,0.02,0.02,VCB,32,457.2,0.1,3.8
-S3-GEN,EV-2,Elevator EV-2 disconnect (40 hp),0.48,3.097,2.178,EasyPower,CB-EV2,0.02,0.02,VCB,32,457.2,0.1,3.8
-S3-GEN,G-1,Generator G-1 output breaker enclosure,0.48,2.664,1.858,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,609.6,5.5,62.4
-S3-GEN,LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,3.958,2.894,EasyPower,CB-LSE,0.017,0.017,VCB,25,457.2,0.1,4
-S3-GEN,LS-2,"Life-safety panel 208Y/120 V, 100 A",0.208,1.674,0.654,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,2.7,30.2
-S3-GEN,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,2.614,1.87,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,8.1,59.4
-S3-GEN,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,2.839,1.16,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,5.0,44.1
-S3-GEN,SBP-1,"Legally required standby panel 480 V, 400 A (fed by ATS-SB)",0.48,2.619,1.874,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,8.1,59.5
-S3-GEN,SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,2.843,1.745,EasyPower,CB-SEF1,0.035,0.035,VCB,32,457.2,0.1,4.7
-S3-GEN,TLS-PRI,TX-LS primary terminals,0.48,3.729,2.647,EasyPower,CB-TLS,0.017,0.017,VCB,32,457.2,0.1,4
-S3-GEN,TLS-SEC,TX-LS secondary terminals (line side of the LS-2 main),0.208,1.706,0.64,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,2.9,31.4
-S3-GEN,TOS-PRI,TX-OS primary terminals,0.48,3.906,2.779,EasyPower,CB-TOS,0.018,0.018,VCB,32,457.2,0.1,4.3
-S3-GEN,TOS-SEC,TX-OS secondary terminals (line side of the OSP-2 main),0.208,2.887,1.13,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,5.3,45.8
+S3-GEN,EDP-1,"Emergency/standby switchboard, 800 A",0.48,3.297,2.325,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,609.6,7.0,72.2
+S3-GEN,EV-1,Elevator EV-1 disconnect (40 hp),0.48,3.538,2.505,EasyPower,CB-EV1,0.018,0.018,VCB,32,457.2,0.1,4
+S3-GEN,EV-2,Elevator EV-2 disconnect (40 hp),0.48,3.538,2.505,EasyPower,CB-EV2,0.018,0.018,VCB,32,457.2,0.1,4
+S3-GEN,G-1,Generator G-1 output breaker enclosure,0.48,3.33,2.35,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,609.6,7.1,72.7
+S3-GEN,LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,5.03,3.723,EasyPower,CB-LSE,0.016,0.016,VCB,25,457.2,0.1,4.4
+S3-GEN,LS-2,"Life-safety panel 208Y/120 V, 100 A",0.208,1.76,0.69,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,2.9,31.2
+S3-GEN,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,3.252,2.353,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,10.3,69.1
+S3-GEN,OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,3.118,1.285,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,5.6,47.1
+S3-GEN,SBP-1,"Legally required standby panel 480 V, 400 A (fed by ATS-SB)",0.48,3.259,2.359,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,10.3,69.2
+S3-GEN,SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,3.171,1.957,EasyPower,CB-SEF1,0.028,0.028,VCB,32,457.2,0.1,4.5
+S3-GEN,TLS-PRI,TX-LS primary terminals,0.48,4.615,3.312,EasyPower,CB-LSE,0.016,0.016,VCB,32,457.2,0.1,4.4
+S3-GEN,TLS-SEC,TX-LS secondary terminals (line side of the LS-2 main),0.208,1.798,0.677,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,3.1,32.5
+S3-GEN,TOS-PRI,TX-OS primary terminals,0.48,4.788,3.442,EasyPower,CB-TOS,0.017,0.017,VCB,32,457.2,0.1,4.7
+S3-GEN,TOS-SEC,TX-OS secondary terminals (line side of the OSP-2 main),0.208,3.177,1.254,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,5.9,48.9

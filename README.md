@@ -40,8 +40,10 @@ and an owner's review file checks it against that directive and Onondaga County'
   - EasyPower finds 9 to 33 cal/cm² at RP-4, LAB-1, OSP-2 and the 208 V transformer secondaries, where the hand model
     had under 1.2: the reduced arc current is below the breakers' instantaneous pickups. Mitigation is recommended
     and still to be modelled.
-  - At SBP-1: 0.6 cal/cm² on maximum utility power and 8.1 cal/cm² on generator power (2 s cap).
-- **Generator check:** EDP-1 is 4.24 kA in EasyPower versus 5.26 kA in the original hand check. Matching the selected generator type's momentary reactance gives 4.29 kA by hand. C-15 tracks confirmation of the winding and reactances from vendor data. [Comparison notes](easypower/comparison_notes.md)
+  - At SBP-1: 0.6 cal/cm² on maximum utility power and 10.3 cal/cm² on generator power (2 s cap).
+- **Generator check:** EasyPower gives 5.21 kA at EDP-1 against 5.26 kA by hand (-0.9%). The first run was 19% low because the
+  generator was imported as a salient-pole machine without damper windings; it is now SYN-SPA (review comment C-15, closed).
+  [Comparison notes](easypower/comparison_notes.md)
 - **Load flow:** T-1 is loaded to 72% and G-1 to 58%. The lowest bus voltage is 0.966 pu. A 50 hp smoke exhaust
   fan starting on the generator dips the generator bus by 12%.
 - **NEC 240.4:** two conductors were found under their breakers and corrected.

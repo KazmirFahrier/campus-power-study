@@ -211,7 +211,7 @@ def rows():
     g = S.GENERATOR
     R["Generator"].append({"ID Name": "G1-GEN", "AC/DC": "AC", "Status": "On", "No of Phases": 3, "Service": "3PH-4W",
                            "To Bus ID": "G1-TERM", "Rated kV": g["kv"], "Conn": "YG", "Rating": g["kva"],
-                           "Rating Unit": "kVA", "Type": "SYN-SP", "Power Factor": 0.8, "Efficiency": 0.95,
+                           "Rating Unit": "kVA", "Type": "SYN-SPA", "Power Factor": 0.8, "Efficiency": 0.95,
                            "RPM": 1800, "X''dv": g["xd2"] * 100, "X'dv": 25, "X0v": g["x0"] * 100, "Xd": 250})
 
     for name, b, hp, fla, starter, contrib, lf, service in S.MOTORS:

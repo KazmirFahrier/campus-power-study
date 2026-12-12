@@ -18,5 +18,5 @@ S2-MIN,T1-SEC,72.4,F-T1,Arc-flash relay AFR-MSG1 (light and current) trips 52-F 
 S2-MIN,T2-SEC,31.6,none within 2 s (2 s cap),Electronic-trip CB-T2 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
 S2-MIN,T3-SEC,13.9,none within 2 s (2 s cap),Electronic-trip CB-T3 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
 S2-MIN,TOS-SEC,9.5,none within 2 s (2 s cap),Electronic-trip CB-TOS with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
-S3-GEN,OSP-1,8.1,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator,0.27,CB-G1
-S3-GEN,SBP-1,8.1,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator; on utility the 400 A feeder clears instantaneously,0.27,CB-G1
+S3-GEN,OSP-1,10.3,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator,0.27,CB-G1
+S3-GEN,SBP-1,10.3,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator; on utility the 400 A feeder clears instantaneously,0.27,CB-G1

@@ -38,7 +38,7 @@ S36,2.C.10,"Discussion: approach, special considerations, assumptions, evaluatio
 S37,2.D.1,"Arc flash per latest IEEE 1584: incident energy, boundaries, label data per NFPA 70/70E",PS-04,Met,IEEE 1584-2018; label data per NFPA 70E 130.5(H).
 S38,2.D.2,Arc flash done with the short-circuit and coordination studies,PS-04,Met,
 S39,2.D.3,"Tabular results: equipment, location, bolted and arcing current, boundary, PPE, incident energy",PS-04,Met,"Bolted and arcing current, clearing device and time, energy, boundary."
-S40,2.D.4,"Worst-case arc-flash conditions, and how they differ from worst-case bolted fault",PS-04,Met,SBP-1: 8.1 cal/cm2 on generator power versus 0.6 on maximum utility power (EasyPower); see PS-07.
+S40,2.D.4,"Worst-case arc-flash conditions, and how they differ from worst-case bolted fault",PS-04,Met,SBP-1: 10.3 cal/cm2 on generator power versus 0.6 on maximum utility power (EasyPower); see PS-07.
 S41,2.D.5,Recommendations to reduce incident energy,PS-04 mitigation,Met,Mitigation review for every location at 8 cal/cm2 or more.
 O1,intro,"Meets NFPA 70E 130.3 and Annex D, IEEE 1584 formulas, OSHA 1910.132(d)",PS-04,Met,
 O2,intro,Studies by a NYS registered professional electrical engineer,Not met: portfolio study,Not met,Portfolio study.

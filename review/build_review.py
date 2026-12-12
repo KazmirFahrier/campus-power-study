@@ -75,7 +75,7 @@ SUCF_STATUS = {
     "S37": ("Met", "IEEE 1584-2018; label data per NFPA 70E 130.5(H)."),
     "S38": ("Met", ""),
     "S39": ("Met", "Bolted and arcing current, clearing device and time, energy, boundary."),
-    "S40": ("Met", "SBP-1: 8.1 cal/cm2 on generator power versus 0.6 on maximum utility power (EasyPower); see PS-07."),
+    "S40": ("Met", "SBP-1: 10.3 cal/cm2 on generator power versus 0.6 on maximum utility power (EasyPower); see PS-07."),
     "S41": ("Met", "Mitigation review for every location at 8 cal/cm2 or more."),
 }
 ONON_STATUS = {
@@ -119,7 +119,7 @@ COMMENTS = [
     ("C-14", "PS-03, 52-F", "The hand model used C37.112 extremely inverse with TD 5; the SEL-751A U4 curve divides A and B by 5. Which governs?",
      "SEL U4 (the relay). The hand model now uses the SEL constants. At 400 A pickup the relay would no longer clear the T-1 fuse band, so pickup is raised to 600 A (7.5 A secondary), TD 5, instantaneous 4,000 A kept; EasyPower and the hand model agree on the 52-F times.", "Closed"),
     ("C-15", "PS-06, S3-GEN", "EasyPower's generator fault current at EDP-1 is 19% below the hand model with the same data (625 kVA, X\"d 15%). Which is right?",
-     "SYN-SP uses 18.75% momentary reactance. Matching it gives 4.29 kA by hand versus 4.24 kA in EasyPower. Confirm the winding and reactances with vendor data. S3-GEN labels use the EasyPower result.", "Open: data"),
+     "The import had typed the generator SYN-SP (salient pole without amortisseur), so EasyPower used 0.75 X'd = 18.75%. Corrected to SYN-SPA; EasyPower now gives 5.21 kA at EDP-1 versus 5.26 kA by hand (-0.9%). SBP-1 on generator power rises to 10.3 cal/cm2; labels updated. Vendor X\"d still to be confirmed at construction.", "Closed"),
     ("C-12", "PS-04, labels", "Confirm the label format against the 2027 edition of NFPA 70E once published text is available.",
      "Labels follow 130.5(H) content; 2027 text to be confirmed.", "Open"),
 ]

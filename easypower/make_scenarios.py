@@ -54,7 +54,11 @@ def main(src, out_dir):
         d = Dez(src)
         mva = u["mva_min"] if sc["utility"] == "min" else u["mva_max"]
         utility(d, mva, u["xr"], sc["utility"] is not None)
-        d.set(d.of_type("Generator")[0], "c_status", "1" if sc["gen"] else "0")
+        g = d.of_type("Generator")[0]
+        d.set(g, "c_status", "1" if sc["gen"] else "0")
+        # Type SYN-SPA (salient pole with amortisseur, code 65): a standby genset has damper windings, so ANSI
+        # momentary uses X"d. The import's SYN-SP (69) made EasyPower use 0.75 X'd instead (review comment C-15).
+        d.set(g, "c_type", "65")
         for m in d.of_type("Motor"):
             d.set(m, "c_status", "0" if m["name"].removeprefix("M-") in sc["motors_off"] else "1")
         for ats, *_ in S.ATS:
