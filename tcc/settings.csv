@@ -1,15 +1,15 @@
 device,type,line_bus,load_bus,rating_a,settings (hand model)
-52-F,relay,CAMPUS-13.2,LIS-1,1200,"ct=400, pickup_a=400, curve=EI, td=5.0, inst_a=4000, breaker_cycles=5, maint_inst_a=1500"
+52-F,relay,CAMPUS-13.2,LIS-1,1200,"ct=400, pickup_a=600, curve=U4, td=5.0, inst_a=4000, breaker_cycles=5, maint_inst_a=1500"
 F-T1,fuse,LIS-1,T1-PRI,150,"type=E-rated, standard speed, e=150"
 MAIN-1,lvpcb,MSG-1,MSG-1,3000,"ltpu=1.0, ltd=12, stpu=4.0, std=0.3, ermx=2.5, gf_pu=1200, gf_d=0.3"
 CB-CH1,lvpcb,MSG-1,CH-1,600,"ltpu=1.0, ltd=6, stpu=6.0, std=0.2, inst=12.0"
 CB-MCC1,lvpcb,MSG-1,MCC-1,800,"ltpu=1.0, ltd=6, stpu=5.0, std=0.2"
-CB-DP1,lvpcb,MSG-1,DP-1,1200,"ltpu=1.0, ltd=6, stpu=5.0, std=0.2, ermx=3.0, gf_pu=600, gf_d=0.1"
+CB-DP1,lvpcb,MSG-1,DP-1,1200,"ltpu=1.0, ltd=6, stpu=5.0, std=0.2, ermx=2.5, gf_pu=600, gf_d=0.1"
 CB-T2,mccb,MSG-1,T2-PRI,500,inst_x=10
 CB-SBN,mccb,MSG-1,ATS-SB:N,400,inst_x=10
 CB-OSN,mccb,MSG-1,ATS-OS:N,400,inst_x=10
 CB-LSN,mccb,MSG-1,ATS-LS:N,150,inst_x=10
-CB-P1,mcp,MCC-1,P-1,150,inst_a=1300
+CB-P1,mcp,MCC-1,P-1,150,inst_a=1250
 CB-LP1,mccb,DP-1,LP-1,225,inst_x=10
 CB-LP2,mccb,DP-1,LP-2,225,inst_x=10
 CB-LP3,mccb,DP-1,LP-3,225,inst_x=10

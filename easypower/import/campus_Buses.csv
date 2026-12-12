@@ -1,0 +1,42 @@
+ID Name,AC/DC,Status,Base kV,No of Phases,Service,Bus Rating (A),Bus Bracing (kA),Equipment,Location Description
+CAMPUS-13.2,AC,On,13.2,3,3PH-3W,1200,25.0,Switchgear,Campus 13.2 kV switchgear bus (s
+LIS-1,AC,On,13.2,3,3PH-3W,600,25.0,Switchgear,600 A fused load-interrupter swi
+T1-PRI,AC,On,13.2,3,3PH-3W,600,25.0,Switchgear,T-1 primary terminals (load side
+MSG-1,AC,On,0.48,3,3PH-4W,3000,65.0,Switchgear,"480Y/277 V main switchgear, 3,00"
+CH-1,AC,On,0.48,3,3PH-4W,600,65.0,Other,"Chiller CH-1 starter/disconnect,"
+MCC-1,AC,On,0.48,3,3PH-4W,800,65.0,MCC,"Motor control center, 800 A"
+P-1,AC,On,0.48,3,3PH-4W,200,42.0,Other,Pump P-1 disconnect (75 hp motor
+DP-1,AC,On,0.48,3,3PH-4W,1200,65.0,Switchboard,"Distribution panel/switchboard, "
+LP-1,AC,On,0.48,3,3PH-4W,225,35.0,Panelboard,"480Y/277 V lighting panel, 225 A"
+LP-2,AC,On,0.48,3,3PH-4W,225,35.0,Panelboard,"480Y/277 V lighting panel, 225 A"
+LP-3,AC,On,0.48,3,3PH-4W,225,35.0,Panelboard,"480Y/277 V lighting panel, 225 A"
+T2-PRI,AC,On,0.48,3,3PH-4W,400,65.0,Other,T-2 primary terminals
+DP-2,AC,On,0.208,3,3PH-4W,1000,22.0,Panelboard,"208Y/120 V distribution panel, 1"
+RP-1,AC,On,0.208,3,3PH-4W,225,10.0,Panelboard,"208Y/120 V receptacle panel, 225"
+RP-2,AC,On,0.208,3,3PH-4W,225,10.0,Panelboard,"208Y/120 V receptacle panel, 225"
+RP-3,AC,On,0.208,3,3PH-4W,225,10.0,Panelboard,"208Y/120 V receptacle panel, 225"
+RP-4,AC,On,0.208,3,3PH-4W,225,10.0,Panelboard,"208Y/120 V receptacle panel, 225"
+T3-PRI,AC,On,0.48,3,3PH-4W,200,65.0,Other,T-3 primary terminals
+LAB-1,AC,On,0.208,3,3PH-4W,400,10.0,Panelboard,"208Y/120 V laboratory panel, 400"
+G-1,AC,On,0.48,3,3PH-4W,800,65.0,Switchboard,Generator G-1 output breaker enc
+EDP-1,AC,On,0.48,3,3PH-4W,800,65.0,Switchboard,"Emergency/standby switchboard, 8"
+LS-1,AC,On,0.48,3,3PH-4W,225,22.0,Panelboard,"Life-safety panel 480Y/277 V, 22"
+TLS-PRI,AC,On,0.48,3,3PH-4W,60,22.0,Other,TX-LS primary terminals
+LS-2,AC,On,0.208,3,3PH-4W,100,10.0,Panelboard,"Life-safety panel 208Y/120 V, 10"
+SBP-1,AC,On,0.48,3,3PH-4W,400,42.0,Panelboard,Legally required standby panel 4
+EV-1,AC,On,0.48,3,3PH-4W,100,22.0,Other,Elevator EV-1 disconnect (40 hp)
+EV-2,AC,On,0.48,3,3PH-4W,100,22.0,Other,Elevator EV-2 disconnect (40 hp)
+SEF-1,AC,On,0.48,3,3PH-4W,100,22.0,Other,Smoke exhaust fan SEF-1 disconne
+OSP-1,AC,On,0.48,3,3PH-4W,400,42.0,Panelboard,"Optional standby panel 480 V, 40"
+TOS-PRI,AC,On,0.48,3,3PH-4W,125,22.0,Other,TX-OS primary terminals
+OSP-2,AC,On,0.208,3,3PH-4W,225,10.0,Panelboard,Optional standby panel 208Y/120 
+T2-SEC,AC,On,0.208,3,3PH-4W,,,Transformer Terminal,transformer secondary terminals
+T3-SEC,AC,On,0.208,3,3PH-4W,,,Transformer Terminal,transformer secondary terminals
+TLS-SEC,AC,On,0.208,3,3PH-4W,,,Transformer Terminal,transformer secondary terminals
+TOS-SEC,AC,On,0.208,3,3PH-4W,,,Transformer Terminal,transformer secondary terminals
+T1-SEC,AC,On,0.48,3,3PH-4W,3000,65,Switchgear,MSG-1 main line side
+G1-TERM,AC,On,0.48,3,3PH-4W,800,65,Other,G-1 terminals
+DP-2-LS,AC,On,0.208,3,3PH-4W,1000,,Panelboard,DP-2 main line side
+LAB-1-LS,AC,On,0.208,3,3PH-4W,400,,Panelboard,LAB-1 main line side
+LS-2-LS,AC,On,0.208,3,3PH-4W,100,,Panelboard,LS-2 main line side
+OSP-2-LS,AC,On,0.208,3,3PH-4W,225,,Panelboard,OSP-2 main line side

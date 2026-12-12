@@ -13,31 +13,36 @@ and an owner's review file checks it against that directive and Onondaga County'
 | ID | Deliverable | File |
 |---|---|---|
 | PS-00 | Data book: every input with its source, 16 numbered assumptions | [calcs/PS-00_Data_Book.xlsx](calcs/PS-00_Data_Book.xlsx) |
-| PS-01 | EasyPower model inputs | [Data entry sheet](easypower/PS-01_EasyPower_Entry.md). Native model and plotted one line pending. |
+| PS-01 | EasyPower 2026 model | [Scenario models](easypower/model/), [one line](easypower/one-line.pdf), [import CSVs](easypower/import/), [data entry sheet](easypower/PS-01_EasyPower_Entry.md) |
 | PS-02 | Short-circuit and equipment duty | section 2 of the report; [calcs/out/short_circuit.csv](calcs/out/short_circuit.csv) |
 | PS-03 | Coordination: 10 time-current plots, settings, selective coordination | [tcc/](tcc/) |
-| PS-04 | Arc flash: worst case, mitigation, 32 sample labels | [arc-flash/](arc-flash/) |
+| PS-04 | Arc flash (EasyPower results): worst case, mitigation, 36 sample labels | [arc-flash/](arc-flash/) |
 | PS-05 | Load flow, voltage drop, motor starting | section 5 of the report; [calcs/out/](calcs/out/) |
-| PS-06 | Hand-check workbook (live per-unit formulas) | [calcs/PS-06_Hand_Checks.xlsx](calcs/PS-06_Hand_Checks.xlsx) |
+| PS-06 | Hand-check workbook (live per-unit formulas) and EasyPower comparison | [calcs/PS-06_Hand_Checks.xlsx](calcs/PS-06_Hand_Checks.xlsx), [easypower/comparison.csv](easypower/comparison.csv), [notes](easypower/comparison_notes.md) |
 | PS-07 | Study report (PDF) | [report/PS-07_Study_Report.pdf](report/PS-07_Study_Report.pdf) |
 | PS-08 | Owner's review file: SUCF 26-2 checklist, comment log, scope of work | [review/PS-08_Owners_Review_File.pdf](review/PS-08_Owners_Review_File.pdf) |
 | PS-09 | This repository and summary | README.md |
 
-## Key results (independent hand model; EasyPower comparison pending)
+## Key results (EasyPower 2026, checked against an independent hand model)
 
-- **MSG-1 fault duty:** At maximum utility strength the three phase fault is 40.58 kA symmetrical
-  (41.68 kA adjusted). The line to ground fault governs at 40.99 kA symmetrical and 42.10 kA adjusted.
-  Its duty exceeds 42 kA, so the study specifies 65 kA gear.
-- **One rating failure:** RP-1 is at 10.5 kA on a 10 kA panel. The fix is a 22 kA panel.
-- **Coordination:** 52-F is reset above the T-1 fuses. CB-G1's short-time pickup is held above the EDP-1 feeder
-  instantaneous trips, as NEC 700.32 and 701.32 require. The pairs that overlap only in the molded-case
-  instantaneous region need the manufacturer's tested selectivity tables.
-- **Arc flash:**
-  - MSG-1 drops from 15.9 to 2.3 cal/cm² with maintenance mode (NEC 240.87).
-  - The MSG-1 main line side reaches 91 cal/cm², because only 13.2 kV devices see it. An arc-flash relay that trips
-    52-F lowers it to 4 cal/cm².
-  - At SBP-1, the hand model gives 0.82 cal/cm² on maximum utility power (CB-SBN clears in 0.025 s)
-    and 10.98 cal/cm² on generator power (CB-SBE takes 13.608 s on its curve; the study caps exposure at 2 s).
+- **MSG-1 fault duty:** At maximum utility strength the three phase fault is 39.9 kA symmetrical in EasyPower
+  (hand model 40.58 kA, -1.6%). The hand model's line to ground duty governs at 42.10 kA adjusted, so the study
+  specifies 65 kA gear.
+- **One rating failure:** RP-1 is at about 10.5 to 11.1 kA on a 10 kA panel. The fix is a 22 kA panel.
+- **Coordination:** 52-F is an SEL-751A on the U4 curve. The SEL dial is five times the IEEE dial, which the first
+  hand model missed; the pickup is now 600 A (TD 5, instantaneous 4,000 A) to stay above the T-1 fuses. CB-G1's
+  short-time pickup is held above the EDP-1 feeder instantaneous trips (NEC 700.32, 701.32). Pairs that overlap only
+  in the molded-case instantaneous region need the manufacturer's tested selectivity tables.
+- **Arc flash (EasyPower):**
+  - MSG-1 is 12.7 cal/cm² and drops to 2.3 with maintenance mode (NEC 240.87).
+  - The MSG-1 main line side (T1-SEC) reaches 72 cal/cm², because only the T-1 fuses see it. An arc-flash relay
+    that trips 52-F is recommended.
+  - EasyPower finds 9 to 33 cal/cm² at RP-4, LAB-1, OSP-2 and the 208 V transformer secondaries, where the hand model
+    had under 1.2: the reduced arc current is below the breakers' instantaneous pickups. Mitigation is recommended
+    and still to be modelled.
+  - At SBP-1: 0.6 cal/cm² on maximum utility power and 8.1 cal/cm² on generator power (2 s cap).
+- **Open difference:** on the generator, EasyPower's fault current is about 19% below the hand model with the same
+  data; to be settled with the vendor's generator data (review comment C-15).
 - **Load flow:** T-1 is loaded to 72% and G-1 to 58%. The lowest bus voltage is 0.966 pu. A 50 hp smoke exhaust
   fan starting on the generator dips the generator bus by 12%.
 - **NEC 240.4:** two conductors were found under their breakers and corrected.
@@ -58,8 +63,15 @@ $PY report/build_report.py       # PS-07
 $PY review/build_review.py       # PS-08
 ```
 
-When EasyPower results are exported to `easypower/*_easypower.csv` (same columns), the report and labels use them
-in place of the hand-model results.
+EasyPower steps (VM; see easypower/*.py docstrings): import `easypower/import/` (Individual EasyPower CSV), save,
+`fix_dez.py`, place relay R-52F and run `add_relay.py`, then `make_scenarios.py` writes `easypower/model/campus_S*.dez`.
+Run short circuit (fault all) in each, export the arc-flash report CSV and the momentary report CSVs to
+`easypower/results/`, then:
+
+```bash
+$PY easypower/ep_to_hand.py      # -> easypower/arc_flash_easypower.csv (labels and report use it)
+$PY easypower/compare.py         # -> easypower/comparison.csv
+```
 
 ## Codes and standards
 
@@ -75,4 +87,5 @@ in place of the hand-model results.
 - Fictional system; every rating not fixed by the plan is an assumption (PS-00).
 - The utility fault duty and the campus main relay are assumed.
 - The hand-model device curves are generic shapes; the EasyPower library curves govern.
-- The published results come from the independent hand model. The EasyPower input sheet is available; the native model, plotted one line, and exported results for comparison are pending.
+- Arc flash and labels use the EasyPower results; duty tables, load flow and motor starting are from the hand model, which EasyPower matches within 2% at the main buses on utility power.
+- EasyPower's coordination plots (TCCs) were not exported; the PS-03 plots are from the hand model.

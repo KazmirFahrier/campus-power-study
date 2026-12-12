@@ -1,0 +1,31 @@
+ID Name,AC/DC,Status,No of Phases,From Bus ID,From Bus Type,To Bus ID,To Bus Type,Unit,No/Ph,Type,Size,Length,Insulation,Material,Raceway Type,Raceway Mtl,Comment,From Device ID,From Device Type,To Device ID,To Device Type
+C-1,AC,On,3,CAMPUS-13.2,Bus,LIS-1,Bus,U.S.,1,1/C,4/0,1200,MV-105,Copper,Conduit,PVC,"15 kV, 133% EPR, MV-105, in duct bank",52-F,HV Breaker,,
+C-CH1,AC,On,3,MSG-1,Bus,CH-1,Bus,U.S.,2,1/C,4/0,150,THHN,Copper,Conduit,PVC,chiller feeder,CB-CH1,LV Breaker,,
+C-MCC1,AC,On,3,MSG-1,Bus,MCC-1,Bus,U.S.,2,1/C,500,120,THHN,Copper,Conduit,PVC,MCC feeder,CB-MCC1,LV Breaker,,
+C-P1,AC,On,3,MCC-1,Bus,P-1,Bus,U.S.,1,1/C,1,100,THHN,Copper,Conduit,PVC,75 hp pump branch (motor at P-1),CB-P1,LV Breaker,,
+C-DP1,AC,On,3,MSG-1,Bus,DP-1,Bus,U.S.,4,1/C,350,80,THHN,Copper,Conduit,PVC,DP-1 feeder,CB-DP1,LV Breaker,,
+C-LP1,AC,On,3,DP-1,Bus,LP-1,Bus,U.S.,1,1/C,4/0,100,THHN,Copper,Conduit,PVC,,CB-LP1,LV Breaker,,
+C-LP2,AC,On,3,DP-1,Bus,LP-2,Bus,U.S.,1,1/C,4/0,150,THHN,Copper,Conduit,PVC,,CB-LP2,LV Breaker,,
+C-LP3,AC,On,3,DP-1,Bus,LP-3,Bus,U.S.,1,1/C,4/0,200,THHN,Copper,Conduit,PVC,,CB-LP3,LV Breaker,,
+C-T2,AC,On,3,MSG-1,Bus,T2-PRI,Bus,U.S.,2,1/C,250,60,THHN,Copper,Conduit,PVC,T-2 primary feeder,CB-T2,LV Breaker,,
+C-DP2,AC,On,3,T2-SEC,Bus,DP-2-LS,Bus,U.S.,3,1/C,500,20,THHN,Copper,Conduit,PVC,"T-2 secondary conductors; 3 x 500 (1,140 A) for the 1,000 A main, NEC 240.4(C)",,,,
+C-RP1,AC,On,3,DP-2,Bus,RP-1,Bus,U.S.,1,1/C,4/0,50,THHN,Copper,Conduit,PVC,,CB-RP1,LV Breaker,,
+C-RP2,AC,On,3,DP-2,Bus,RP-2,Bus,U.S.,1,1/C,4/0,80,THHN,Copper,Conduit,PVC,,CB-RP2,LV Breaker,,
+C-RP3,AC,On,3,DP-2,Bus,RP-3,Bus,U.S.,1,1/C,4/0,120,THHN,Copper,Conduit,PVC,,CB-RP3,LV Breaker,,
+C-RP4,AC,On,3,DP-2,Bus,RP-4,Bus,U.S.,1,1/C,4/0,150,THHN,Copper,Conduit,PVC,,CB-RP4,LV Breaker,,
+C-T3,AC,On,3,DP-1,Bus,T3-PRI,Bus,U.S.,1,1/C,2/0,50,THHN,Copper,Conduit,PVC,T-3 primary feeder,CB-T3,LV Breaker,,
+C-LAB1,AC,On,3,T3-SEC,Bus,LAB-1-LS,Bus,U.S.,2,1/C,3/0,15,THHN,Copper,Conduit,PVC,T-3 secondary conductors,,,,
+C-G1,AC,On,3,G-1,Bus,EDP-1,Bus,U.S.,3,1/C,350,75,THHN,Copper,Conduit,PVC,generator to EDP-1,,,,
+C-LSN,AC,On,3,MSG-1,Bus,LS-1,Bus,U.S.,1,1/C,1/0,90,THHN,Copper,Conduit,PVC,ATS-LS normal feeder,CB-LSN,LV Breaker,ATS-LS-N,Switch
+C-LSE,AC,On,3,EDP-1,Bus,LS-1,Bus,U.S.,1,1/C,1/0,40,THHN,Copper,Conduit,PVC,ATS-LS emergency feeder,CB-LSE,LV Breaker,ATS-LS-E,Switch
+C-SBN,AC,On,3,MSG-1,Bus,SBP-1,Bus,U.S.,2,1/C,3/0,100,THHN,Copper,Conduit,PVC,ATS-SB normal feeder,CB-SBN,LV Breaker,ATS-SB-N,Switch
+C-SBE,AC,On,3,EDP-1,Bus,SBP-1,Bus,U.S.,2,1/C,3/0,50,THHN,Copper,Conduit,PVC,ATS-SB emergency feeder,CB-SBE,LV Breaker,ATS-SB-E,Switch
+C-OSN,AC,On,3,MSG-1,Bus,OSP-1,Bus,U.S.,2,1/C,3/0,110,THHN,Copper,Conduit,PVC,ATS-OS normal feeder,CB-OSN,LV Breaker,ATS-OS-N,Switch
+C-OSE,AC,On,3,EDP-1,Bus,OSP-1,Bus,U.S.,2,1/C,3/0,60,THHN,Copper,Conduit,PVC,ATS-OS emergency feeder,CB-OSE,LV Breaker,ATS-OS-E,Switch
+C-TLS,AC,On,3,LS-1,Bus,TLS-PRI,Bus,U.S.,1,1/C,8,20,THHN,Copper,Conduit,PVC,TX-LS primary,CB-TLS,LV Breaker,,
+C-LS2,AC,On,3,TLS-SEC,Bus,LS-2-LS,Bus,U.S.,1,1/C,3,10,THHN,Copper,Conduit,PVC,TX-LS secondary,,,,
+C-EV1,AC,On,3,SBP-1,Bus,EV-1,Bus,U.S.,1,1/C,4,150,THHN,Copper,Conduit,PVC,elevator feeder (NEC 620),CB-EV1,LV Breaker,,
+C-EV2,AC,On,3,SBP-1,Bus,EV-2,Bus,U.S.,1,1/C,4,150,THHN,Copper,Conduit,PVC,elevator feeder (NEC 620),CB-EV2,LV Breaker,,
+C-SEF1,AC,On,3,SBP-1,Bus,SEF-1,Bus,U.S.,1,1/C,4,200,THHN,Copper,Conduit,PVC,"smoke exhaust fan, roof",CB-SEF1,LV Breaker,,
+C-TOS,AC,On,3,OSP-1,Bus,TOS-PRI,Bus,U.S.,1,1/C,1,30,THHN,Copper,Conduit,PVC,"TX-OS primary; 1 AWG (130 A) for the 125 A breaker, NEC 240.4(B)",CB-TOS,LV Breaker,,
+C-OSP2,AC,On,3,TOS-SEC,Bus,OSP-2-LS,Bus,U.S.,1,1/C,4/0,15,THHN,Copper,Conduit,PVC,TX-OS secondary,,,,

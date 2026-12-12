@@ -96,20 +96,20 @@ def footer(c, doc):
 
 def stamp_pdf(src, label):
     """Return pages of an external PDF with the portfolio note stamped at the bottom."""
-    out = []
-    r = PdfReader(src)
-    for p in r.pages:
-        w, h = float(p.mediabox.width), float(p.mediabox.height)
+    from pypdf import PdfWriter
+    wr = PdfWriter(clone_from=src)
+    for p in wr.pages:
+        x0, y0 = float(p.mediabox.left), float(p.mediabox.bottom)
+        w, h = float(p.mediabox.right), float(p.mediabox.top)
         buf = io.BytesIO()
         c = rl_canvas.Canvas(buf, pagesize=(w, h))
         c.setFont("Helvetica", 7)
         c.setFillColor(colors.HexColor("#555555"))
-        c.drawString(0.4 * inch, 0.2 * inch, f"{NOTE}  {label}")
+        c.drawString(x0 + 0.4 * inch, y0 + 0.2 * inch, f"{NOTE}  {label}")
         c.save()
         buf.seek(0)
         p.merge_page(PdfReader(buf).pages[0])
-        out.append(p)
-    return out
+    return list(wr.pages)
 
 
 def f1(x):
@@ -150,7 +150,7 @@ def build_story():
                     ParagraphStyle("W", parent=B, alignment=TA_CENTER, textColor=colors.HexColor("#C00000"))),
           Spacer(1, 0.2 * inch),
           Paragraph(f"Short circuit results: {sc_src}. Arc flash results: {af_src}. "
-                    "Section 6 records the status of the independent comparison.",
+                    "Section 6 compares EasyPower with the independent hand model.",
                     ParagraphStyle("R", parent=SM, alignment=TA_CENTER)),
           PageBreak()]
 
@@ -183,7 +183,7 @@ def build_story():
             f"{r['bus']} ({r['scenario']}) {f1(r['duty_ka_adj'])} kA on a {f1(r['rating_ka'])} kA rating" for r in fails)
            + ". Recommendation: raise the RP-1 panel to 22 kA (or 14 kA fully rated) or lengthen C-RP1. "
            if fails else "Every bus is within its rating. "),
-        f"<b>Coordination.</b> 52-F is set above the T-1 fuses (pickup 400 A, EI, TD 5, instantaneous 4,000 A); "
+        f"<b>Coordination.</b> 52-F is set above the T-1 fuses (SEL-751A, pickup 600 A, U4 extremely inverse, TD 5, instantaneous 4,000 A); "
         f"CB-G1's short-time pickup is held above the EDP-1 feeder instantaneous trips. Of {len(req)} pairs that "
         f"NEC 700.32, 701.32 and 620.62 require to coordinate selectively, {len(req_ok)} are selective on the curves and "
         f"{len(req_tab)} overlap only in the molded-case instantaneous region, where the manufacturer's tested "
@@ -191,13 +191,15 @@ def build_story():
         f"<b>Arc flash (IEEE 1584-2018).</b> {len(hi)} locations reach 8 cal/cm² or more in their worst scenario; "
         f"the worst is {worst['location']} at {f1(worst['ie_cal_cm2'])} cal/cm² ({worst['worst_scenario']}), the MSG-1 main "
         "line side, which only the 13.2 kV devices can clear. Maintenance-mode settings (MAIN-1 and CB-DP1 ERMS per NEC "
-        "240.87, CB-G1 ERMS, a 52-F maintenance group and an arc-flash relay at MSG-1) bring every location below 8 "
-        f"cal/cm²; MSG-1 drops from {f1([r for r in wc if r['location']=='MSG-1'][0]['ie_cal_cm2'])} to "
+        "240.87, CB-G1 ERMS, a 52-F maintenance group and an arc-flash relay at MSG-1) bring the 480 V and 13.2 kV "
+        "locations below 8 cal/cm². At RP-4, LAB-1, OSP-2 and the T-2, T-3 and TX-OS secondaries EasyPower finds that the "
+        "IEEE 1584-2018 reduced arc current is below the thermal-magnetic instantaneous pickups, so the 2 s cap governs "
+        "(9 to 33 cal/cm²); electronic-trip devices with maintenance mode are recommended there, with values after mitigation "
+        f"still to be calculated (review comment C-13). MSG-1 drops from {f1([r for r in wc if r['location']=='MSG-1'][0]['ie_cal_cm2'])} to "
         f"{f1([r for r in wc if r['location']=='MSG-1'][0]['maintenance_ie_cal_cm2'])} cal/cm².",
         f"<b>Source comparison at SBP-1.</b> Maximum utility power gives {utility['ie_cal_cm2']} cal/cm² "
-        f"with {utility['clearing_device']} clearing in {utility['t_clear_s']} s. On generator power, "
-        f"{generator['clearing_device']} has a modeled clearing time of {generator['t_clear_s']} s at the lower "
-        f"arcing current. Applying the {generator['t_used_s (2 s cap)']} s exposure duration gives "
+        f"with {utility['clearing_device']} clearing in {utility['t_clear_s']} s. On generator power the lower "
+        f"arcing current trips no device within {generator['t_clear_s']} s. Applying the {generator['t_used_s (2 s cap)']} s exposure duration gives "
         f"{generator['ie_cal_cm2']} cal/cm² at the same panel and working distance.",
         f"<b>Load flow.</b> T-1 carries {f1(t1['kva'])} kVA ({f1(t1['loading_pct (source: pf)'])}% of 2,000 kVA) and G-1 "
         f"{g1_kva:.0f} kVA ({100 * g1_kva / S.GENERATOR['kva']:.0f}% of 625 kVA), matching the plan's 70% and 60% targets. "
@@ -219,7 +221,8 @@ def build_story():
         "Raise RP-1 to 22 kA interrupting rating (or confirm a tested series combination with MAIN-DP2 and label it per NEC 110.22(C)).",
         "Provide energy-reducing maintenance switching (NEC 240.87) on MAIN-1 and CB-DP1, and a maintenance switch on CB-G1.",
         "Provide an arc-flash detection relay in MSG-1 (light sensors in the main section, current supervision) tripping 52-F, and a 52-F maintenance setting group; until then, work on the MSG-1 main line side only de-energized.",
-        "Set MAIN-DP2 and MAIN-LAB1 instantaneous trips to 5x so the 208 V panels clear arcing faults instantaneously.",
+        "Set MAIN-DP2 and MAIN-LAB1 instantaneous trips to 5x (MAIN-DP2 then clears DP-2 in 0.05 s).",
+        "Provide electronic-trip breakers with maintenance mode for CB-T2, CB-T3 and CB-TOS (transformer secondaries and 208 V panel line sides), and a lower-instantaneous breaker for RP-4 and the OSP-2 main; recalculate in EasyPower (C-13).",
         "Obtain the manufacturer's tested selectivity tables for every emergency and legally required standby pair that overlaps in the instantaneous region (section 3.3), or change those devices.",
         "Confirm the utility (campus) fault duty, the campus main relay settings (A-14) and all equipment data in a construction-phase update, as SUCF 26-2 requires.",
     ]
@@ -362,7 +365,18 @@ def build_story():
     cmp_path = os.path.join(ROOT, "easypower", "comparison.csv")
     if os.path.exists(cmp_path):
         cm = rd(cmp_path)
-        s.append(table(list(cm[0].keys()), [list(r.values()) for r in cm], [6.9 / len(cm[0])] * len(cm[0])))
+        notes_path = os.path.join(ROOT, "easypower", "comparison_notes.md")
+        if os.path.exists(notes_path):
+            for para in open(notes_path).read().split("\n\n"):
+                para = para.strip()
+                if para and not para.startswith("#"):
+                    s.append(Paragraph(para.replace("**", ""), B))
+        cols = [("scenario", "Scen."), ("bus", "Bus"), ("side", "Side"), ("ezp_ibf_ka", "EZP Ibf kA"),
+                ("hand_ibf_ka", "Hand Ibf kA"), ("ibf_diff_pct", "Diff %"), ("ezp_device", "EZP device"),
+                ("ezp_arc_time_s", "EZP t s"), ("hand_time_s", "Hand t s"), ("ezp_ie_cal_cm2", "EZP cal/cm²"),
+                ("hand_ie_cal_cm2", "Hand cal/cm²")]
+        s.append(table([c[1] for c in cols], [[r.get(k, "") for k, _ in cols] for r in cm if r["ezp_ie_cal_cm2"]],
+                       [0.55, 0.75, 0.55, 0.6, 0.6, 0.45, 0.95, 0.5, 0.5, 0.6, 0.6]))
     else:
         s.append(Paragraph("EasyPower comparison: pending the EasyPower run (easypower/comparison.csv).", SM))
     s.append(Paragraph("7. One-line diagram (PS-01)", H1))

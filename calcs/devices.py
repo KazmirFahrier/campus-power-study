@@ -16,7 +16,10 @@ import system as S  # noqa: E402
 INF = float("inf")
 
 # IEEE C37.112-2018 inverse-time constants: t = TD * (A / (M^p - 1) + B)
-C37112 = {"MI": (0.0515, 0.1140, 0.02), "VI": (19.61, 0.491, 2.0), "EI": (28.2, 0.1217, 2.0)}
+C37112 = {"MI": (0.0515, 0.1140, 0.02), "VI": (19.61, 0.491, 2.0), "EI": (28.2, 0.1217, 2.0),
+          # SEL U-curves (SEL-751A instruction manual): the C37.112 shapes with A and B divided by 5,
+          # so an SEL time dial is 5 x the C37.112 dial for the same curve. U4 = extremely inverse.
+          "U3": (3.88, 0.0963, 2.0), "U4": (5.64, 0.02434, 2.0)}
 
 PCB_INST_CLEAR = 0.050    # s, LV power circuit breaker instantaneous total clearing (3 cycles)
 MCCB_INST_CLEAR = 0.025   # s, molded-case breaker instantaneous total clearing (1.5 cycles)

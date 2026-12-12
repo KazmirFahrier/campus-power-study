@@ -1,0 +1,2 @@
+ID Name,AC/DC,Status,No of Phases,Service,To Bus ID,Util kV,Fault Unit,3Ph SC1,3Ph SC2,SLG SC1,SLG SC2
+UTIL,AC,On,3,3PH-3W,CAMPUS-13.2,13.2,MVA,250.0,15.0,250.0,15.0

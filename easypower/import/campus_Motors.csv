@@ -1,0 +1,17 @@
+ID Name,AC/DC,Status,No of Phases,To Bus ID,Unit,Motor kV,Conn,HP or kW,AFD Setting,Type,RPM,Power Factor,Efficiency,X''dv or Xlr or R (Ohms),X/R
+M-CH-1,AC,On,3,CH-1,U.S.,0.46,D,300,,Induction,1800,0.86,0.93,16.7,10.0
+M-P-1,AC,On,3,P-1,U.S.,0.46,D,75,,Induction,1800,0.86,0.93,16.7,10.0
+P-2,AC,On,3,MCC-1,U.S.,0.46,D,75,,Induction,1800,0.86,0.93,16.7,10.0
+P-3,AC,On,3,MCC-1,U.S.,0.46,D,50,,Induction,1800,0.86,0.93,16.7,6.0
+P-4,AC,On,3,MCC-1,U.S.,0.46,D,50,,Induction,1800,0.86,0.93,16.7,6.0
+CTF-1,AC,On,3,MCC-1,U.S.,0.46,D,30,,Induction,1800,0.86,0.93,16.7,6.0
+CTF-2,AC,On,3,MCC-1,U.S.,0.46,D,30,,Induction,1800,0.86,0.93,16.7,6.0
+AHU-1,AC,On,3,MCC-1,U.S.,0.46,D,60,Yes,Induction,1800,0.86,0.93,16.7,10.0
+AHU-2,AC,On,3,MCC-1,U.S.,0.46,D,60,Yes,Induction,1800,0.86,0.93,16.7,10.0
+AHU-3,AC,On,3,MCC-1,U.S.,0.46,D,60,Yes,Induction,1800,0.86,0.93,16.7,10.0
+M-EV-1,AC,On,3,EV-1,U.S.,0.46,D,40,Yes,Induction,1800,0.86,0.93,16.7,6.0
+M-EV-2,AC,On,3,EV-2,U.S.,0.46,D,40,Yes,Induction,1800,0.86,0.93,16.7,6.0
+M-SEF-1,AC,On,3,SEF-1,U.S.,0.46,D,50,,Induction,1800,0.86,0.93,16.7,6.0
+EF-1,AC,On,3,OSP-1,U.S.,0.46,D,30,Yes,Induction,1800,0.86,0.93,16.7,6.0
+EF-2,AC,On,3,OSP-1,U.S.,0.46,D,30,Yes,Induction,1800,0.86,0.93,16.7,6.0
+EF-3,AC,On,3,OSP-1,U.S.,0.46,D,30,Yes,Induction,1800,0.86,0.93,16.7,6.0

@@ -73,6 +73,17 @@ MITIGATION = {
     "DP-2": "MAIN-DP2 instantaneous lowered from 8x to 5x (recommended setting, in the model)",
     "LAB-1": "MAIN-LAB1 instantaneous lowered from 10x to 5x (recommended setting, in the model)",
 }
+# Found by EasyPower (IEEE 1584-2018 reduced arc current below the instantaneous pickup, so the 2 s cap
+# governs). Recommended; not yet modelled, so no mitigated value is given.
+MITIGATION_EP = {
+    "T2-SEC": "Electronic-trip CB-T2 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized",
+    "T3-SEC": "Electronic-trip CB-T3 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized",
+    "TOS-SEC": "Electronic-trip CB-TOS with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized",
+    "RP-4": "Replace CB-RP4 with a breaker whose instantaneous pickup is below the 2.75 kA reduced arc current (or electronic trip with maintenance mode)",
+    "OSP-2": "MAIN-OSP2 instantaneous below the 2.0 kA reduced arc current (electronic trip), or ERMS on CB-TOS",
+    "LAB-1": "MAIN-LAB1 is at its lowest instantaneous (5x, 2,000 A), above the 2.55 kA reduced arc current x variation factor: electronic-trip main with maintenance mode, or ERMS on CB-T3",
+    "DP-2": "Load side: MAIN-DP2 clears in 0.05 s (0.8 cal/cm2). Line side of the main is T2-SEC: see T2-SEC",
+}
 
 
 def worst(rows):
@@ -142,7 +153,7 @@ def main():
     mrows, _ = load("arc_flash_maintenance.csv")
     wc = worst(rows)
     mby = {(r["scenario"], r["location"]): r for r in mrows}
-    order = [b[0] for b in S.BUSES] + ["T1-SEC"]
+    order = [b[0] for b in S.BUSES] + ["T1-SEC", "T2-SEC", "T3-SEC", "TLS-SEC", "TOS-SEC"]
     with open(os.path.join(HERE, "PS-04_Arc_Flash_Worst_Case.csv"), "w", newline="") as f:
         cw = csv.writer(f)
         cw.writerow(["location", "description", "kv", "worst_scenario", "ibf_ka", "iarc_ka", "clearing_device",
@@ -159,10 +170,13 @@ def main():
         cw.writerow(["scenario", "location", "ie_cal_cm2", "clearing_device", "mitigation", "ie_mitigated_cal_cm2",
                      "mitigated_by"])
         for r in rows:
-            m = mby[(r["scenario"], r["location"])]
+            m = mby.get((r["scenario"], r["location"]), {})
             if float(r["ie_cal_cm2"]) >= 8.0:
-                cw.writerow([r["scenario"], r["location"], r["ie_cal_cm2"], r["clearing_device"],
-                             MITIGATION.get(r["location"], "REVIEW"), m["ie_cal_cm2"], m["clearing_device"]])
+                ep_only = r.get("iarc_case") == "EasyPower" and r["location"] in MITIGATION_EP
+                text = MITIGATION_EP[r["location"]] if ep_only else MITIGATION.get(r["location"], "REVIEW")
+                cw.writerow([r["scenario"], r["location"], r["ie_cal_cm2"], r["clearing_device"], text,
+                             "not yet modelled" if ep_only else m.get("ie_cal_cm2", "not calculated"),
+                             "" if ep_only else m.get("clearing_device", "")])
     # labels: four per page, worst case per location
     pdf = os.path.join(HERE, "PS-04_Sample_Labels.pdf")
     c = canvas.Canvas(pdf, pagesize=letter)

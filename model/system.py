@@ -214,7 +214,7 @@ LOADS = [
 # ---------------------------------------------------------------------------------------------
 DEVICES = [
     # name,     type,    line,          load,      frame/rating, settings dict
-    ("52-F",   "relay",  "CAMPUS-13.2", "LIS-1",   1200, {"ct": 400, "pickup_a": 400, "curve": "EI", "td": 5.0,
+    ("52-F",   "relay",  "CAMPUS-13.2", "LIS-1",   1200, {"ct": 400, "pickup_a": 600, "curve": "U4", "td": 5.0,
                                                           "inst_a": 4000, "breaker_cycles": 5,
                                                           "maint_inst_a": 1500}),   # maintenance setting group (arc flash)
     ("F-T1",   "fuse",   "LIS-1",       "T1-PRI",  150,  {"type": "E-rated, standard speed", "e": 150}),
@@ -223,12 +223,12 @@ DEVICES = [
     ("CB-CH1", "lvpcb",  "MSG-1",       "CH-1",    600,  {"ltpu": 1.0, "ltd": 6, "stpu": 6.0, "std": 0.2, "inst": 12.0}),
     ("CB-MCC1","lvpcb",  "MSG-1",       "MCC-1",   800,  {"ltpu": 1.0, "ltd": 6, "stpu": 5.0, "std": 0.2, "inst": None}),
     ("CB-DP1", "lvpcb",  "MSG-1",       "DP-1",    1200, {"ltpu": 1.0, "ltd": 6, "stpu": 5.0, "std": 0.2, "inst": None,
-                                                          "ermx": 3.0, "gf_pu": 600, "gf_d": 0.1}),   # GF: optional (NEC 215.10 Ex. 2), for selectivity with MAIN-1
+                                                          "ermx": 2.5, "gf_pu": 600, "gf_d": 0.1}),   # GF: optional (NEC 215.10 Ex. 2), for selectivity with MAIN-1
     ("CB-T2",  "mccb",   "MSG-1",       "T2-PRI",  500,  {"inst_x": 10}),
     ("CB-SBN", "mccb",   "MSG-1",       "ATS-SB:N", 400, {"inst_x": 10}),
     ("CB-OSN", "mccb",   "MSG-1",       "ATS-OS:N", 400, {"inst_x": 10}),
     ("CB-LSN", "mccb",   "MSG-1",       "ATS-LS:N", 150, {"inst_x": 10}),
-    ("CB-P1",  "mcp",    "MCC-1",       "P-1",     150,  {"inst_a": 1300}),
+    ("CB-P1",  "mcp",    "MCC-1",       "P-1",     150,  {"inst_a": 1250}),   # HMCP150 dial C (library steps of 250 A)
     ("CB-LP1", "mccb",   "DP-1",        "LP-1",    225,  {"inst_x": 10}),
     ("CB-LP2", "mccb",   "DP-1",        "LP-2",    225,  {"inst_x": 10}),
     ("CB-LP3", "mccb",   "DP-1",        "LP-3",    225,  {"inst_x": 10}),

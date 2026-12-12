@@ -1,0 +1,31 @@
+ID Name,AC/DC,Status,No of Phases,Normal State,On Bus ID,To Bus ID,Options,Class,Breaker Mfr,Breaker Type,Breaker Style,Frame (A),Trip,Trip Mfr,Trip Type,Trip Style,Sensor Frame,Plug/Tap/Trip,LTPU Setting,LTD Band,LT Curve,STPU Setting,STPU Band,STPU I2T,Gnd Sensor,Gnd Pickup,Gnd Delay,Gnd I2T,Inst Setting,Trip (A)
+MAIN-1,AC,On,3,Closed,T1-SEC,MSG-1,Breaker Only,LVPCB,Cutler-Hammer,Magnum DS,MDS-630,3000,SST,Cutler-Hammer,Digitrip 1150 i,Magnum Std LSIG,3000,3000,1.0,12,I^2T,4.0,0.3,Out,3000,0.4,0.3,Out,,
+CB-CH1,AC,On,3,Closed,MSG-1,,Breaker Only,LVPCB,Cutler-Hammer,Magnum DS,MDS-608,800,SST,Cutler-Hammer,Digitrip 1150 i,Magnum Std LSIG,600,600,1.0,6,I^2T,6.0,0.2,Out,,,,,12.0,
+CB-MCC1,AC,On,3,Closed,MSG-1,,Breaker Only,LVPCB,Cutler-Hammer,Magnum DS,MDS-608,800,SST,Cutler-Hammer,Digitrip 1150 i,Magnum Std LSIG,800,800,1.0,6,I^2T,5.0,0.2,Out,,,,,,
+CB-DP1,AC,On,3,Closed,MSG-1,,Breaker Only,LVPCB,Cutler-Hammer,Magnum DS,MDS-612,1200,SST,Cutler-Hammer,Digitrip 1150 i,Magnum Std LSIG,1200,1200,1.0,6,I^2T,5.0,0.2,Out,1200,0.5,0.1,Out,,
+CB-T2,AC,On,3,Closed,MSG-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HLD,600,TMGN,,,,,,,,,,,,,,,,10,500
+CB-SBN,AC,On,3,Closed,MSG-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HKD,400,TMGN,,,,,,,,,,,,,,,,10,400
+CB-OSN,AC,On,3,Closed,MSG-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HKD,400,TMGN,,,,,,,,,,,,,,,,10,400
+CB-LSN,AC,On,3,Closed,MSG-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,150
+CB-P1,AC,On,3,Closed,MCC-1,,Breaker Only,MCCB,Cutler Hammer,MCP,HMCP150,150,TMGN,,,,,,,,,,,,,,,,,
+CB-LP1,AC,On,3,Closed,DP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+CB-LP2,AC,On,3,Closed,DP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+CB-LP3,AC,On,3,Closed,DP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+CB-T3,AC,On,3,Closed,DP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,175
+MAIN-DP2,AC,On,3,Closed,DP-2-LS,DP-2,Breaker Only,MCCB,Cutler Hammer,Series C,ND,1200,SST,Cutler-Hammer,DT RMS 310,N Frame LSI/G,1200,1000,1,,,5,Inst,,,,,,,
+CB-RP1,AC,On,3,Closed,DP-2,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+CB-RP2,AC,On,3,Closed,DP-2,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+CB-RP3,AC,On,3,Closed,DP-2,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+CB-RP4,AC,On,3,Closed,DP-2,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225
+MAIN-LAB1,AC,On,3,Closed,LAB-1-LS,LAB-1,Breaker Only,MCCB,Cutler Hammer,Series C,HKD,400,TMGN,,,,,,,,,,,,,,,,5,400
+CB-G1,AC,On,3,Closed,G1-TERM,G-1,Breaker Only,LVPCB,Cutler-Hammer,Magnum DS,MDS-608,800,SST,Cutler-Hammer,Digitrip 1150 i,Magnum Std LSIG,800,800,1.0,12,I^2T,5.0,0.2,Out,,,,,,
+CB-LSE,AC,On,3,Closed,EDP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,150
+CB-SBE,AC,On,3,Closed,EDP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HKD,400,TMGN,,,,,,,,,,,,,,,,10,400
+CB-OSE,AC,On,3,Closed,EDP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HKD,400,TMGN,,,,,,,,,,,,,,,,10,400
+CB-TLS,AC,On,3,Closed,LS-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,45
+MAIN-LS2,AC,On,3,Closed,LS-2-LS,LS-2,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,100
+CB-EV1,AC,On,3,Closed,SBP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,100
+CB-EV2,AC,On,3,Closed,SBP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,100
+CB-SEF1,AC,On,3,Closed,SBP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,150
+CB-TOS,AC,On,3,Closed,OSP-1,,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,125
+MAIN-OSP2,AC,On,3,Closed,OSP-2-LS,OSP-2,Breaker Only,MCCB,Cutler Hammer,Series C,HFD,225,TMGN,,,,,,,,,,,,,,,,,225

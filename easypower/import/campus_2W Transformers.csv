@@ -1,0 +1,6 @@
+ID Name,Status,No of Phases,From Bus ID,From Bus Type,From Conn,To Bus ID,To Bus Type,To Conn,Standard,Type,Temp,Form,From Nom kV,From Tap kV,To Nom kV,To Tap kV,Rating Unit,Rating,Z,Z0,X/R,X0/R0,Comment
+T-1,On,3,T1-PRI,Bus,D,T1-SEC,Bus,YG,ANSI,VP-Dry,150,Core,13.2,12.87,0.48,0.48,kVA,2000.0,5.75,5.75,8.0,8.0,"dry, VPI, 150 C rise, AA/FA 2,000/2,667 kVA"
+T-2,On,3,T2-PRI,Bus,D,T2-SEC,Bus,YG,ANSI,Dry,150,Core,0.48,0.468,0.208,0.208,kVA,300.0,4.5,4.5,3.5,3.5,"dry, DOE 2016"
+T-3,On,3,T3-PRI,Bus,D,T3-SEC,Bus,YG,ANSI,Dry,150,Core,0.48,0.48,0.208,0.208,kVA,112.5,4.0,4.0,2.5,2.5,"dry, DOE 2016"
+TX-LS,On,3,TLS-PRI,Bus,D,TLS-SEC,Bus,YG,ANSI,Dry,150,Core,0.48,0.48,0.208,0.208,kVA,30.0,3.5,3.5,1.5,1.5,dry
+TX-OS,On,3,TOS-PRI,Bus,D,TOS-SEC,Bus,YG,ANSI,Dry,150,Core,0.48,0.48,0.208,0.208,kVA,75.0,3.8,3.8,2.0,2.0,dry

@@ -1,0 +1,7 @@
+ID Name,Status,No of Phases,On Bus ID,Normal State,Cont Current (A)
+ATS-LS-N,On,3,LS-1,Closed,150
+ATS-LS-E,On,3,LS-1,Open,150
+ATS-SB-N,On,3,SBP-1,Closed,400
+ATS-SB-E,On,3,SBP-1,Open,400
+ATS-OS-N,On,3,OSP-1,Closed,400
+ATS-OS-E,On,3,OSP-1,Open,400
