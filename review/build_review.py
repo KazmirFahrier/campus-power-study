@@ -85,9 +85,9 @@ ONON_STATUS = {
     "O9": ("Met", "Mitigation table PS-04."), "O10": ("Met", "S3-GEN."),
     "O11": ("Met", "Labels carry each listed item."), "O12": ("Partly met", "One label per bus; section counts need the real equipment."),
     "O13": ("Met", "Every panel labelled, including those under 1.2 cal/cm2."),
-    "O14": ("Partly met" if EP else PENDING_EP, "See PS-01 for the model one line export status."), "O15": ("Not applicable", "Fictional system."),
+    "O14": ("Partly met" if EP else PENDING_EP, "EasyPower one-line exported to PDF (easypower/one-line.pdf, appended to PS-07); no separate AutoCAD one-line was drawn."), "O15": ("Not applicable", "Fictional system."),
     "O16": ("Met" if EP else PENDING_EP, "Report contents; input data report from EasyPower."),
-    "O17": ("Partly met", "CSV results and the Excel data book in the repository; model file only if the licence allows."),
+    "O17": ("Met", "EasyPower scenario models (easypower/model/*.dez), CSV results and the Excel data book are in the repository."),
 }
 
 COMMENTS = [

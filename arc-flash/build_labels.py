@@ -148,6 +148,14 @@ def label(c, x, y, w, h, r, m):
     c.drawString(x + 0.12 * inch, y + 0.06 * inch, NOTE)
 
 
+def maint(mby, r):
+    """Hand-model maintenance-mode result, unless EasyPower found that the normal device does not clear there:
+    the hand maintenance value assumed instantaneous clearing and does not apply (review comment C-13)."""
+    if r.get("iarc_case") == "EasyPower" and r["location"] in MITIGATION_EP:
+        return None
+    return mby.get((r["scenario"], r["location"]))
+
+
 def main():
     rows, src = load("arc_flash.csv")
     mrows, _ = load("arc_flash_maintenance.csv")
@@ -162,7 +170,7 @@ def main():
             if loc not in wc:
                 continue
             r = wc[loc]
-            m = mby.get((r["scenario"], loc))
+            m = maint(mby, r)
             cw.writerow([loc, r["description"], r["kv"], r["scenario"], r["ibf_ka"], r["iarc_ka"], r["clearing_device"],
                          r["t_clear_s"], r["ie_cal_cm2"], r["afb_in"], m["ie_cal_cm2"] if m else "", src])
     with open(os.path.join(HERE, "PS-04_Mitigation.csv"), "w", newline="") as f:
@@ -195,7 +203,7 @@ def main():
             c.drawString(0.25 * inch, 0.4 * inch, NOTE)
         r = wc[loc]
         x, y = pos[i % 4]
-        label(c, x, y, W - 0.1 * inch, H, r, mby.get((r["scenario"], loc)))
+        label(c, x, y, W - 0.1 * inch, H, r, maint(mby, r))
     c.save()
     print("labels:", len(locs), "->", pdf)
 

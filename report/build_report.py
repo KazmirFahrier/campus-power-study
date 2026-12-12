@@ -306,7 +306,9 @@ def build_story():
         "arcing current (the variation factor) and the higher energy is reported; the clearing time comes from the device "
         "that sees the arcing current through it. Clearing time is capped at 2 s where a worker can move away (IEEE 1584 "
         "B.1.2). Each scenario is calculated and the worst case is labeled, as Onondaga County requires minimum and maximum "
-        "cases. Every location at 8 cal/cm² or more gets a mitigation review (Onondaga County trigger).", B))
+        "cases. Every location at 8 cal/cm² or more gets a mitigation review (Onondaga County trigger). The maintenance-mode "
+        "and mitigated values are from the hand model; they are left blank where EasyPower found that the normal device "
+        "does not clear within 2 s, because those values must be recalculated in EasyPower with the new devices (C-13).", B))
     s.append(Paragraph("4.1 Worst case at each location", H2))
     s.append(table(["Location", "Description", "Worst scenario", "Ibf kA", "Iarc kA", "Cleared by", "t s",
                     "IE cal/cm²", "AFB in", "Maint. mode IE"],

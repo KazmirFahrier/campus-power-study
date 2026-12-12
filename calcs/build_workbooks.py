@@ -23,6 +23,26 @@ INPUT = PatternFill("solid", fgColor="FFF2CC")
 BOLD = Font(bold=True)
 
 
+
+def ep_mom(scenario, bus):
+    """EasyPower ANSI momentary symmetrical kA from easypower/results, or None before the EasyPower runs."""
+    for part in ("HM", "LM"):
+        path = os.path.join(HERE, "..", "easypower", "results", f"mom_{scenario}_{part}.csv")
+        if os.path.exists(path):
+            for l in list(csv.reader(open(path, encoding="utf-8-sig")))[2:]:
+                if l and l[0] == bus:
+                    return round(float(l[2]) / 1000, 3)
+    return None
+
+
+def ep_af(scenario, loc):
+    path = os.path.join(HERE, "..", "easypower", "arc_flash_easypower.csv")
+    if os.path.exists(path):
+        for r in csv.DictReader(open(path)):
+            if r["scenario"] == scenario and r["location"] == loc:
+                return float(r["ie_cal_cm2"])
+    return None
+
 def sheet(wb, title, header, rows, widths=None, first=False):
     ws = wb.active if first else wb.create_sheet()
     ws.title = title
@@ -127,7 +147,7 @@ def hand_checks(path):
               ["Purpose: verify EasyPower at three buses by per-unit calculation, plus transformer currents, one voltage-drop check and one arc-flash check."],
               ["Yellow cells are inputs copied from the data book (PS-00). Everything else is a live formula."],
               ["Gate (plan): start coordination and arc flash only when three bus fault currents match within about 5%, or the gap is explained."],
-              ["Columns 'EasyPower' are filled after the EasyPower runs; 'Network model' is calcs/network.py (full network with motors)."]]:
+              ["Columns 'EasyPower' come from easypower/results (EasyPower 2026 momentary report); 'Network model' is calcs/network.py (full network with motors)."]]:
         ws.append(r)
     ws["A1"].font = Font(italic=True, color="C00000")
     ws["A3"].font = Font(bold=True, size=14)
@@ -180,7 +200,7 @@ def hand_checks(path):
         ("Total with motors (kA)", f"=C{r0+14}+C{r0+16}"),
         ("Network model (kA)", float(sc[("S1-MAX", "MSG-1")]["i3_sym_ka"])),
         ("Difference hand vs network (%)", f"=(C{r0+17}-C{r0+18})/C{r0+18}*100"),
-        ("EasyPower (kA)", None),
+        ("EasyPower (kA)", ep_mom("S1-MAX", "MSG-1")),
         ("Difference hand vs EasyPower (%)", f'=IF(C{r0+20}="","",(C{r0+17}-C{r0+20})/C{r0+20}*100)'),
     ]
     for i, (n, fm) in enumerate(f, start=1):
@@ -214,7 +234,7 @@ def hand_checks(path):
         ("I (kA)", f"=C{r1+15}/C{r1+14}"),
         ("Network model, with motors (kA)", float(sc[("S1-MAX", "DP-2")]["i3_sym_ka"])),
         ("Difference hand vs network (%)", f"=(C{r1+16}-C{r1+17})/C{r1+17}*100"),
-        ("EasyPower (kA)", None),
+        ("EasyPower (kA)", ep_mom("S1-MAX", "DP-2")),
         ("Difference hand vs EasyPower (%)", f'=IF(C{r1+19}="","",(C{r1+16}-C{r1+19})/C{r1+19}*100)'),
     ]
     for i, (n, fm) in enumerate(g, start=1):
@@ -244,7 +264,7 @@ def hand_checks(path):
         ("Total (kA)", f"=C{r2+11}+C{r2+12}"),
         ("Network model (kA)", float(sc[("S3-GEN", "EDP-1")]["i3_sym_ka"])),
         ("Difference hand vs network (%)", f"=(C{r2+13}-C{r2+14})/C{r2+14}*100"),
-        ("EasyPower (kA)", None),
+        ("EasyPower (kA)", ep_mom("S3-GEN", "EDP-1")),
         ("Difference hand vs EasyPower (%)", f'=IF(C{r2+16}="","",(C{r2+13}-C{r2+16})/C{r2+16}*100)'),
     ]
     for i, (n, fm) in enumerate(h, start=1):
@@ -296,7 +316,7 @@ def hand_checks(path):
     ws.append([NOTE])
     ws.append(["IEEE 1584-2018 check at MSG-1 (S1-MAX), computed with the open-source arcflash library (MIT licence, "
                "verified by its author against IEEE 1584-2018 Annex D and the IEEE calculator spreadsheets). "
-               "EasyPower result to be entered for comparison."])
+               "EasyPower result below for comparison (EasyPower uses decayed bolted current over the arc)."])
     af = {(r["scenario"], r["location"]): r for r in read_csv("arc_flash.csv")}
     a = af[("S1-MAX", "MSG-1")]
     for k in ["kv", "ibf_ka", "electrodes", "gap_mm", "working_dist_mm", "iarc_ka", "iarc_case", "clearing_device",
@@ -307,7 +327,7 @@ def hand_checks(path):
         except ValueError:
             pass
         ws.append([k, v])
-    ws.append(["EasyPower incident energy (cal/cm2)", None])
+    ws.append(["EasyPower incident energy (cal/cm2)", ep_af("S1-MAX", "MSG-1")])
     ws.append(["Difference (%)", '=IF(B14="","",(B12-B14)/B14*100)'])
     ws.column_dimensions["A"].width = 40
     ws.column_dimensions["B"].width = 18
