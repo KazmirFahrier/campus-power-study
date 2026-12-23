@@ -18,6 +18,7 @@ import datetime
 import glob
 import io
 import os
+import re
 import sys
 
 from pypdf import PdfReader, PdfWriter
@@ -116,6 +117,22 @@ def f1(x):
     return f"{float(x):.1f}"
 
 
+def markdown(text):
+    """The few Markdown forms used in comparison_notes.md (paragraphs, bold, links, tables) as flowables."""
+    out = []
+    for para in text.split("\n\n"):
+        para = para.strip()
+        if not para or para.startswith("#"):
+            continue
+        if para.startswith("|"):
+            cells = [[c.strip() for c in line.strip("|").split("|")] for line in para.splitlines()]
+            out += [table(cells[0], cells[2:], [6.4 / len(cells[0])] * len(cells[0])), Spacer(1, 6)]
+            continue
+        para = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", para)
+        out.append(Paragraph(re.sub(r"\[([^]]+)\]\((https?://[^)]+)\)", r'<link href="\2" color="blue">\1</link>', para), B))
+    return out
+
+
 def build_story():
     sc, sc_src = results("short_circuit.csv")
     af, af_src = results("arc_flash.csv")
@@ -123,7 +140,9 @@ def build_story():
     lfb = rd(os.path.join(ROOT, "calcs", "out", "load_flow_buses.csv"))
     lfr = rd(os.path.join(ROOT, "calcs", "out", "load_flow_branches.csv"))
     ms = rd(os.path.join(ROOT, "calcs", "out", "motor_start.csv"))
+    ats = rd(os.path.join(ROOT, "calcs", "out", "transfer_switches.csv"))
     co = rd(os.path.join(ROOT, "tcc", "coordination.csv"))
+    gf = rd(os.path.join(ROOT, "tcc", "coordination_ground_fault.csv"))
     st = rd(os.path.join(ROOT, "tcc", "settings.csv"))
     wc = rd(os.path.join(ROOT, "arc-flash", "PS-04_Arc_Flash_Worst_Case.csv"))
     mit = rd(os.path.join(ROOT, "arc-flash", "PS-04_Mitigation.csv"))
@@ -141,7 +160,7 @@ def build_story():
           Spacer(1, 0.6 * inch),
           Paragraph(f"Fictional four-story science building, fictional State campus, upstate New York<br/>"
                     f"13.2 kV campus service, 2,000 kVA transformer, 480Y/277 V and 208Y/120 V, 500 kW standby generator<br/><br/>"
-                    f"Prepared by {AUTHOR} &nbsp;|&nbsp; {DATE} &nbsp;|&nbsp; Revision 1",
+                    f"Prepared by {AUTHOR} &nbsp;|&nbsp; {DATE} &nbsp;|&nbsp; Revision 2",
                     ParagraphStyle("C", parent=B, alignment=TA_CENTER)),
           Spacer(1, 1.2 * inch),
           Paragraph(f"<b>{NOTE}</b> This is self-directed study work. It is not engineering experience, it is not "
@@ -178,22 +197,32 @@ def build_story():
         f"<b>Equipment duty.</b> At MSG-1 on maximum utility power, the three phase symmetrical current is "
         f"{fault['i3_sym_ka']} kA (about {adjusted_three_phase:.2f} kA adjusted). The line to ground fault "
         f"governs at {fault['ilg_sym_ka']} kA symmetrical and {float(fault['duty_ka_adj']):.2f} kA adjusted "
-        f"(X/R {fault['xr']}). This exceeds 42 kA. The study specifies 65 kA gear for the 480 V distribution. "
+        f"(X/R {fault['xr']}). That leaves no margin on a 42 kA rating, so the study specifies 65 kA gear for the 480 V distribution. "
         + ("Every other bus is within its rating except: " + "; ".join(
             f"{r['bus']} ({r['scenario']}) {f1(r['duty_ka_adj'])} kA on a {f1(r['rating_ka'])} kA rating" for r in fails)
            + ". Recommendation: raise the RP-1 panel to 22 kA (or 14 kA fully rated) or lengthen C-RP1. "
-           if fails else "Every bus is within its rating. "),
+           if fails else "Every bus is within its rating. ")
+        + "Two buses pass with little margin, both at 96% of their rating in EasyPower: TOS-PRI (21.0 kA on 22 kA) and RP-2 "
+        "(9.6 kA on 10 kA). The transfer switches need a withstand and closing rating of at least "
+        + ", ".join(f"{max(int(r['min_wcr_ka']) for r in ats if r['ats'] == a)} kA ({a})" for a in dict.fromkeys(r["ats"] for r in ats))
+        + " with the breaker ahead of them.",
         f"<b>Coordination.</b> 52-F is set above the T-1 fuses (SEL-751A, pickup 600 A, U4 extremely inverse, TD 5, instantaneous 4,000 A); "
-        f"CB-G1's short-time pickup is held above the EDP-1 feeder instantaneous trips. Of {len(req)} pairs that "
-        f"NEC 700.32, 701.32 and 620.62 require to coordinate selectively, {len(req_ok)} are selective on the curves and "
-        f"{len(req_tab)} overlap only in the molded-case instantaneous region, where the manufacturer's tested "
-        "selectivity tables must confirm them (or the device types change). See section 3.",
+        "CB-G1's short-time element (4,000 A) is delayed 0.2 s behind the EDP-1 feeder instantaneous trips, which have the same "
+        f"pickup. For phase faults, of {len(req)} pairs that NEC 700.32, 701.32 and 620.62 require to coordinate selectively, "
+        f"{len(req_ok)} are selective on the curves and {len(req_tab)} overlap only in the molded-case instantaneous region, "
+        "where the manufacturer's tested selectivity tables must confirm them (or the device types change). Two gaps are open. "
+        "<b>Ground faults:</b> the feeders without ground-fault protection, among them the legally required standby feeder "
+        "CB-SBN (1.2 to 4.0 kA), can let MAIN-1 open first (C-16). <b>Generator faults:</b> G-1's current falls below 4,000 A in "
+        "about 0.01 s, so neither CB-G1's short-time element nor the 400 A feeders' instantaneous trips can be counted on (C-17). "
+        "See section 3.",
         f"<b>Arc flash (IEEE 1584-2018).</b> {len(hi)} locations reach 8 cal/cm² or more in their worst scenario; "
         f"the worst is {worst['location']} at {f1(worst['ie_cal_cm2'])} cal/cm² ({worst['worst_scenario']}), the MSG-1 main "
         "line side, which only the 13.2 kV devices can clear. Maintenance-mode settings (MAIN-1 and CB-DP1 ERMS per NEC "
         "240.87, CB-G1 ERMS, a 52-F maintenance group and an arc-flash relay at MSG-1) bring the 480 V and 13.2 kV "
-        "locations below 8 cal/cm². At RP-4, LAB-1, OSP-2 and the T-2, T-3 and TX-OS secondaries EasyPower finds that the "
-        "IEEE 1584-2018 reduced arc current is below the thermal-magnetic instantaneous pickups, so the 2 s cap governs "
+        "locations below 8 cal/cm², except the generator terminals (G1-TERM, 11.2 cal/cm²), which no breaker can clear: shut "
+        "G-1 down and lock it out before opening that compartment. At RP-4, LAB-1, OSP-2 and the T-2, T-3 and TX-OS "
+        "secondaries EasyPower finds that the arcing current is below the thermal-magnetic instantaneous pickups, or inside "
+        "their tolerance band (RP-4, LAB-1), so the 2 s cap governs "
         "(9 to 33 cal/cm²); electronic-trip devices with maintenance mode are recommended there, with values after mitigation "
         f"still to be calculated (review comment C-13). MSG-1 drops from {f1([r for r in wc if r['location']=='MSG-1'][0]['ie_cal_cm2'])} to "
         f"{f1([r for r in wc if r['location']=='MSG-1'][0]['maintenance_ie_cal_cm2'])} cal/cm².",
@@ -211,7 +240,7 @@ def build_story():
         "generator vendor should confirm with the actual alternator and the elevator drives' undervoltage ride-through.",
         "<b>Conductor protection (NEC 240.4).</b> The study found the T-2 secondary conductors (3 sets of 350 kcmil, "
         "930 A) undersized for the 1,000 A main above 800 A, and the TX-OS primary conductor (4 AWG) under its 125 A "
-        "breaker. Both are corrected in this revision (3 sets of 500 kcmil; 1 AWG).",
+        "breaker. Both were corrected in revision 1 (3 sets of 500 kcmil; 1 AWG).",
     ]
     for b in bullets:
         s.append(Paragraph("• " + b, B))
@@ -219,11 +248,15 @@ def build_story():
     recs = [
         "Specify MSG-1, DP-1, MCC-1, CH-1 and the 480 V distribution at 65 kA; do not apply series ratings at MSG-1.",
         "Raise RP-1 to 22 kA interrupting rating (or confirm a tested series combination with MAIN-DP2 and label it per NEC 110.22(C)).",
-        "Provide energy-reducing maintenance switching (NEC 240.87) on MAIN-1 and CB-DP1, and a maintenance switch on CB-G1.",
+        "Specify transfer switches with a withstand and closing rating, for the specific upstream breaker, of at least the values in section 2 (C-19).",
+        "Provide energy-reducing maintenance switching (NEC 240.87) on MAIN-1 and CB-DP1, and a maintenance switch on CB-G1. Open the generator terminal compartment only with G-1 shut down and locked out (C-18).",
         "Provide an arc-flash detection relay in MSG-1 (light sensors in the main section, current supervision) tripping 52-F, and a 52-F maintenance setting group; until then, work on the MSG-1 main line side only de-energized.",
         "Set MAIN-DP2 and MAIN-LAB1 instantaneous trips to 5x (MAIN-DP2 then clears DP-2 in 0.05 s).",
-        "Provide electronic-trip breakers with maintenance mode for CB-T2, CB-T3 and CB-TOS (transformer secondaries and 208 V panel line sides), and a lower-instantaneous breaker for RP-4 and the OSP-2 main; recalculate in EasyPower (C-13).",
+        "Provide electronic-trip breakers with maintenance mode for CB-T2, CB-T3 and CB-TOS (transformer secondaries and 208 V panel line sides), and for CB-RP4 and the LAB-1 and OSP-2 mains, set to trip below the reduced arc current with their tolerance included; recalculate in EasyPower (C-13).",
         "Obtain the manufacturer's tested selectivity tables for every emergency and legally required standby pair that overlaps in the instantaneous region (section 3.3), or change those devices.",
+        "Give the MSG-1 feeders ground-fault elements that clear before MAIN-1 (as CB-DP1 has), starting with the transfer-switch feeders; the thermal-magnetic ones become electronic-trip breakers (C-16).",
+        "Protect the generator circuits for G-1's sustained current: electronic feeder breakers with a short-time pickup near 1,500 A, voltage-restrained overcurrent, or the generator controller's own protection curve, settled on the vendor's decrement curve (C-17).",
+        "Recheck the 52-F pickup and the margin between MAIN-1 and the T-1 fuses on the manufacturer's curves in the next EasyPower run (C-20).",
         "Confirm the utility (campus) fault duty, the campus main relay settings (A-14) and all equipment data in a construction-phase update, as SUCF 26-2 requires.",
     ]
     for i, r in enumerate(recs, 1):
@@ -243,8 +276,8 @@ def build_story():
     s.append(Paragraph(
         f"Source of results: {sc_src}. ANSI/IEEE C37 method: symmetrical first-cycle (momentary/interrupting) "
         "currents with pre-fault voltage 1.0 pu. Low-voltage duties are adjusted for X/R above the test X/R of the device "
-        "(6.6 for power circuit breakers and switchgear, 4.9 for molded-case breakers above 20 kA, 3.18 for 10 to 20 kA, "
-        "1.73 at 10 kA and below). Line-to-ground faults are reported on the solidly grounded 480 V and 208 V systems. "
+        "(6.6 for power circuit breakers and switchgear; for molded-case breakers 4.9 with an interrupting rating above 20 kA, "
+        "3.18 above 10 kA, 1.73 at 10 kA and below), with the first-peak form of the factor. Line-to-ground faults are reported on the solidly grounded 480 V and 208 V systems. "
         "NEC 110.9 and 110.10 require every device and assembly to be rated for the available fault current.", B))
     rows = []
     for r in sc:
@@ -255,6 +288,17 @@ def build_story():
                     "% of rating", "Check"], rows, [0.65, 0.9, 0.5, 0.65, 0.65, 0.45, 0.45, 0.6, 0.6, 0.6, 0.5],
                    flag_col=10))
     s.append(Spacer(1, 4))
+    s.append(KeepTogether([
+        Paragraph("Transfer switches", H2),
+        Paragraph("A transfer switch must withstand the fault current until the breaker ahead of it clears, and may close into "
+                  "the fault (UL 1008). No switch model is selected in this study, so the table gives the duty at each side and "
+                  "the smallest common rating step that covers it, in the hand model and in EasyPower. The switch's rating is the "
+                  "one its manufacturer gives for the specific upstream breaker, and it must cover the higher of the two sides.", B),
+        table(["ATS", "A", "NEC article", "Side", "Scenario", "3-ph kA", "L-G kA", "EasyPower 3-ph kA", "Duty kA",
+               "Upstream breaker", "Rating needed kA"],
+              [[r["ats"], r["amps"], r["nec_article"], r["side"], r["scenario"], r["i3_sym_ka"], r["ilg_sym_ka"],
+                r["ezp_i3_sym_ka"], r["duty_ka_adj"], r["upstream_device"], r["min_wcr_ka"]] for r in ats],
+              [0.6, 0.35, 0.95, 0.7, 0.65, 0.5, 0.5, 0.65, 0.5, 0.95, 0.6])]))
     s.append(Paragraph("Conductor protection (NEC 240.4, 430.22, 445.13, 240.101)", H2))
     s.append(table(["Cable", "Size", "Sets", "Ampacity A", "Device", "Device A", "Rule", "Check"],
                    [[r["cable"], r["size"], r["sets"], r["ampacity_a"], r["device"], r["device_a"], r["rule"],
@@ -268,7 +312,7 @@ def build_story():
         "benchmarks SUCF 26-2 lists: transformer through-fault damage curves (IEEE C57.12.59, dry type) and inrush, cable "
         "damage curves (ICEA P-32-382), motor starting curves and the maximum available fault current. The plots "
         "follow this section (TCC-01 to TCC-10). Coordination is a balance: the 52-F time dial and the CB-G1 short-time "
-        "pickup were raised for selectivity, which lengthened arc-flash clearing at the MSG-1 main line side and at "
+        "pickup were raised for selectivity, which lengthened arc-flash clearing at LIS-1 and at "
         "EDP-1 on the generator; section 4 recovers that with maintenance-mode settings.", B))
     s.append(Paragraph("3.1 Settings table", H2))
     s.append(table(["Device", "Type", "Line bus", "Load bus", "Rating A", "Settings"],
@@ -281,19 +325,41 @@ def build_story():
         "because MAIN-1 provides it, but it is given 600 A at 0.1 s so a DP-1 ground fault does not open the whole "
         "building (TCC-10). The generator breaker and the emergency system need ground-fault indication only "
         "(NEC 700.6(D), 701.6(D)), not tripping.", B))
+    s.append(Paragraph(
+        "The other feeders from MSG-1 have no ground-fault element, only phase elements. A ground fault of 1,200 A or more that "
+        "is below a feeder's fast phase trip therefore opens MAIN-1 first and takes the whole building off the normal source. "
+        "The table compares the upstream ground-fault element with everything the downstream breaker has. The generator then "
+        "picks up the emergency and standby panels, but the feeders of ATS-LS and ATS-SB are not selective with the main over "
+        "the full range of overcurrents. The fix is a faster ground-fault element on each feeder (C-16).", B))
+    s.append(table(["Upstream", "Downstream", "Fault bus", "Requirement", "Upstream GF pickup A", "GF clears s",
+                    "Feeder has GF", "Max L-G kA", "Gap kA", "Result"],
+                   [[r["upstream"], r["downstream"], r["fault_bus"], r["requirement"], r["upstream_gf_pickup_a"],
+                     r["upstream_gf_clear_s"], r["downstream_has_gf"], r["max_lg_fault_ka"],
+                     f"{r['overlap_from_ka']} to {r['overlap_to_ka']}" if r["overlap_from_ka"] else "-", r["result"]] for r in gf],
+                   [0.65, 0.85, 0.65, 0.95, 0.65, 0.5, 0.55, 0.5, 0.75, 0.95], flag_col=9))
     s.append(Paragraph("3.3 Selective coordination of the emergency, standby and elevator feeders", H2))
     s.append(Paragraph(
         "NEC 700.32 (emergency, ATS-LS), 701.32 (legally required standby, ATS-SB) and 620.62 (elevators) require "
         "selective coordination of the overcurrent devices for the full range of overcurrents, from both the normal and "
-        "the generator source. Article 702 (ATS-OS) does not. The screen below compares the devices up to the maximum "
-        "fault current at the downstream device. 'Overlap in the instantaneous region' means both molded-case breakers "
+        "the generator source. Article 702 (ATS-OS) does not. The screen below compares the devices for phase faults, up to the "
+        "maximum current that passes through the downstream device. 'Overlap in the instantaneous region' means both molded-case breakers "
         "trip instantaneously at that current; such pairs can still be selective by the manufacturer's tested tables, which "
         "the final study must cite, and otherwise need electronic-trip breakers with short-time delay or fuses.", B))
-    s.append(table(["Upstream", "Downstream", "Fault bus", "Scenarios", "Requirement", "Max fault kA",
+    s.append(table(["Upstream", "Downstream", "Fault bus", "Scenarios", "Requirement", "Max current kA",
                     "First overlap kA", "Result"],
-                   [[r["upstream"], r["downstream"], r["fault_bus"], r["scenarios"], r["requirement"], r["max_fault_ka"],
+                   [[r["upstream"], r["downstream"], r["fault_bus"], r["scenarios"], r["requirement"], r["max_through_ka"],
                      r["first_overlap_ka"] or "-", r["result"]] for r in co],
-                   [0.7, 0.75, 0.65, 0.8, 0.95, 0.55, 0.6, 1.9], flag_col=7))
+                   [0.7, 0.85, 0.65, 0.8, 0.95, 0.55, 0.6, 1.8], flag_col=7))
+    s.append(Paragraph(
+        "<b>Generator source.</b> The pairs above are compared at the first-cycle current. With the typical decrement curve on "
+        "TCC-07, G-1's current falls below 4,000 A in about 0.01 s and settles near 2,260 A, so CB-G1's short-time element and "
+        "the 400 A feeders' instantaneous trips (both 4,000 A) cannot be counted on. The thermal elements then take about 34 s "
+        "(feeder) and 54 s (CB-G1): still in the right order, but slow. Until the devices are changed, the generator controller "
+        "has to clear such a fault (C-17).", B))
+    s.append(Paragraph(
+        "<b>T-1 fuses.</b> F-T1 is drawn through the clearing times of EasyPower's library curve. MAIN-1 clears a bolted fault at "
+        "MSG-1 only about 0.01 s before the fuses start to melt, so this pair must be confirmed on the manufacturer's curves. The "
+        "52-F pickup of 600 A has room to come down to about 450 A (C-20).", B))
     s.append(Paragraph("[TCC-01 to TCC-10 follow.]", SM))
     s.append(PageBreak())
     tcc_marker = len(s)
@@ -304,11 +370,13 @@ def build_story():
         f"Source of results: {af_src}. IEEE 1584-2018 model, vertical conductors in a box (VCB), gaps, enclosure sizes "
         "and working distances from IEEE 1584-2018 Tables 8 and 10. Each location is calculated at the full and the reduced "
         "arcing current (the variation factor) and the higher energy is reported; the clearing time comes from the device "
-        "that sees the arcing current through it. Clearing time is capped at 2 s where a worker can move away (IEEE 1584 "
-        "B.1.2). Each scenario is calculated and the worst case is labeled, as Onondaga County requires minimum and maximum "
+        "that sees the arcing current through it. Clearing time is capped at 2 s where a worker can move away (IEEE "
+        "1584-2018 6.9.1). Each scenario is calculated and the worst case is labeled, as Onondaga County requires minimum and maximum "
         "cases. Every location at 8 cal/cm² or more gets a mitigation review (Onondaga County trigger). The maintenance-mode "
-        "and mitigated values are from the hand model; they are left blank where EasyPower found that the normal device "
-        "does not clear within 2 s, because those values must be recalculated in EasyPower with the new devices (C-13).", B))
+        "and mitigated values are from the hand model. The maintenance value in 4.1 is the highest of the three scenarios, at the "
+        "same working distance as the normal value. It is left blank where maintenance mode does not shorten the clearing time, "
+        "and where EasyPower found that the normal device does not clear within 2 s, because those values must be recalculated in "
+        "EasyPower with the new devices (C-13).", B))
     s.append(Paragraph("4.1 Worst case at each location", H2))
     s.append(table(["Location", "Description", "Worst scenario", "Ibf kA", "Iarc kA", "Cleared by", "t s",
                     "IE cal/cm²", "AFB in", "Maint. mode IE"],
@@ -325,7 +393,8 @@ def build_story():
         "Labels follow NFPA 70E 130.5(H): nominal voltage, arc-flash boundary, available incident energy with its working "
         "distance (the PPE-category method is not used on the same label), minimum arc rating of clothing, the shock "
         "approach boundaries and the date and study reference; NEC 110.16 requires the field marking. Locations above "
-        "40 cal/cm² carry a DANGER header and no PPE rating: they are to be worked only de-energized. Sample labels "
+        "40 cal/cm² carry a DANGER header and no PPE rating: they are to be worked only de-energized. A panel with its own main also "
+        "shows the energy on the line side of that main, which the main cannot clear. Sample labels "
         "for every location are in arc-flash/PS-04_Sample_Labels.pdf; the first page is appended to this report.", B))
     s.append(PageBreak())
 
@@ -369,10 +438,8 @@ def build_story():
         cm = rd(cmp_path)
         notes_path = os.path.join(ROOT, "easypower", "comparison_notes.md")
         if os.path.exists(notes_path):
-            for para in open(notes_path).read().split("\n\n"):
-                para = para.strip()
-                if para and not para.startswith("#"):
-                    s.append(Paragraph(para.replace("**", ""), B))
+            with open(notes_path) as f:
+                s += markdown(f.read())
         cols = [("scenario", "Scen."), ("bus", "Bus"), ("side", "Side"), ("ezp_ibf_ka", "EZP Ibf kA"),
                 ("hand_ibf_ka", "Hand Ibf kA"), ("ibf_diff_pct", "Diff %"), ("ezp_device", "EZP device"),
                 ("ezp_arc_time_s", "EZP t s"), ("hand_time_s", "Hand t s"), ("ezp_ie_cal_cm2", "EZP cal/cm²"),
