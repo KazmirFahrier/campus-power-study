@@ -30,9 +30,9 @@ and an owner's review file checks it against that directive and Onondaga County'
   margin on a 42 kA rating, so the study specifies 65 kA gear.
 - **One rating failure:** RP-1 is at about 10.5 to 11.1 kA on a 10 kA panel. The fix is a 22 kA panel. TOS-PRI and RP-2
   pass at 96% of their ratings. The transfer switches need a withstand and closing rating of at least 22 kA (ATS-LS) and
-  30 kA (ATS-SB, ATS-OS).
+  30 kA (ATS-SB, ATS-OS); 35 or 42 kA is recommended for the last two, which use 97% and 94% of 30 kA.
 - **Coordination, phase faults:** 52-F is an SEL-751A on the U4 curve, pickup 600 A, TD 5, instantaneous 4,000 A, above
-  the T-1 fuses. CB-G1's short-time element is delayed 0.2 s behind the EDP-1 feeder instantaneous trips (NEC 700.32,
+  the T-1 fuses up to 4,000 A. Beyond that both open, which costs no other load because 52-F feeds only T-1. CB-G1's short-time element is delayed 0.2 s behind the EDP-1 feeder instantaneous trips (NEC 700.32,
   701.32). Pairs that overlap only in the molded-case instantaneous region need the manufacturer's tested selectivity tables.
 - **Coordination, open gaps:** a ground fault on a feeder without ground-fault protection can open the 3,000 A main first
   (for example 1.2 to 4.0 kA on the legally required standby feeder; [table](tcc/coordination_ground_fault.csv)). The
