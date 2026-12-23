@@ -1,0 +1,15 @@
+upstream,downstream,fault_bus,requirement,upstream_gf_pickup_a,upstream_gf_clear_s,downstream_has_gf,max_lg_fault_ka,overlap_from_ka,overlap_to_ka,result
+MAIN-1,CB-DP1,DP-1,good practice,1200,0.35,yes,33.32,,,selective (hand model)
+MAIN-1,CB-MCC1,MCC-1,good practice,1200,0.35,no,25.28,1.2,3.99,NOT selective: MAIN-1 opens first
+MAIN-1,CB-P1,P-1,good practice,1200,0.35,no,8.32,1.2,1.24,NOT selective: MAIN-1 opens first
+MAIN-1,CB-CH1,CH-1,good practice,1200,0.35,no,19.48,1.2,3.59,NOT selective: MAIN-1 opens first
+MAIN-1,CB-T2,T2-PRI,good practice,1200,0.35,no,29.43,1.2,4.99,NOT selective: MAIN-1 opens first
+MAIN-1,CB-LSN,LS-1,NEC 700.32,1200,0.35,no,12.0,1.2,1.49,NOT selective: MAIN-1 opens first
+MAIN-1,CB-TLS,TLS-PRI,NEC 700.32,1200,0.35,no,5.86,,,selective (hand model)
+MAIN-1,CB-SBN,SBP-1,NEC 701.32,1200,0.35,no,22.1,1.2,3.99,NOT selective: MAIN-1 opens first
+MAIN-1,CB-EV1,EV-1,"NEC 701.32, 620.62",1200,0.35,no,3.16,,,selective (hand model)
+MAIN-1,CB-SEF1,SEF-1,NEC 701.32,1200,0.35,no,2.44,1.2,1.49,NOT selective: MAIN-1 opens first
+MAIN-1,CB-OSN,OSP-1,none (Art. 702),1200,0.35,no,20.99,1.2,3.99,NOT selective: MAIN-1 opens first
+MAIN-1,CB-TOS,TOS-PRI,none (Art. 702),1200,0.35,no,13.8,1.2,1.24,NOT selective: MAIN-1 opens first
+CB-DP1,CB-LP3,LP-3,good practice,600,0.15,no,8.8,0.6,2.24,NOT selective: CB-DP1 opens first
+CB-DP1,CB-T3,T3-PRI,good practice,600,0.15,no,17.71,0.6,1.74,NOT selective: CB-DP1 opens first

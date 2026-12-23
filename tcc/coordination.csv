@@ -1,10 +1,10 @@
-upstream,downstream,fault_bus,scenarios,requirement,max_fault_ka,first_overlap_ka,min_margin_s,result
-52-F,F-T1,T1-PRI,S1-MAX/S2-MIN,good practice,10.11,,0.041,selective (hand model)
-F-T1,MAIN-1,MSG-1,S1-MAX/S2-MIN,good practice,40.58,,2.317,selective (hand model)
+upstream,downstream,fault_bus,scenarios,requirement,max_through_ka,first_overlap_ka,min_margin_s,result
+52-F,F-T1,T1-PRI,S1-MAX/S2-MIN,good practice,9.96,,0.032,selective (hand model)
+F-T1,MAIN-1,MSG-1,S1-MAX/S2-MIN,good practice,36.3,,0.013,selective (hand model)
 MAIN-1,CB-DP1,DP-1,S1-MAX/S2-MIN,good practice,35.76,,0.1,selective (hand model)
-MAIN-1,CB-MCC1,MCC-1,S1-MAX/S2-MIN,good practice,30.39,,0.1,selective (hand model)
-MAIN-1,CB-CH1,CH-1,S1-MAX/S2-MIN,good practice,25.79,,0.3,selective (hand model)
-CB-MCC1,CB-P1,P-1,S1-MAX/S2-MIN,good practice,12.95,,0.225,selective (hand model)
+MAIN-1,CB-MCC1,MCC-1,S1-MAX/S2-MIN,good practice,28.18,,0.1,selective (hand model)
+MAIN-1,CB-CH1,CH-1,S1-MAX/S2-MIN,good practice,23.79,,0.3,selective (hand model)
+CB-MCC1,CB-P1,P-1,S1-MAX/S2-MIN,good practice,12.58,,0.225,selective (hand model)
 CB-DP1,CB-LP3,LP-3,S1-MAX/S2-MIN,good practice,13.12,,0.225,selective (hand model)
 CB-T2,MAIN-DP2,DP-2,S1-MAX/S2-MIN,good practice,14.36,11.54,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
 MAIN-DP2,CB-RP1,RP-1,S1-MAX/S2-MIN,good practice,10.47,5.04,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
@@ -16,8 +16,8 @@ CB-LSE,CB-TLS,TLS-PRI,S3-GEN,NEC 700.32,4.54,1.51,0.0,overlap in the instantaneo
 MAIN-1,CB-SBN,SBP-1,S1-MAX/S2-MIN,NEC 701.32,27.54,,0.325,selective (hand model)
 CB-SBN,CB-EV1,EV-1,S1-MAX/S2-MIN,"NEC 701.32, 620.62",5.16,4.02,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
 CB-SBN,CB-SEF1,SEF-1,S1-MAX/S2-MIN,NEC 701.32,4.0,4.0,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
-CB-G1,CB-SBE,SBP-1,S3-GEN,NEC 701.32,5.16,,0.225,selective (hand model)
-CB-SBE,CB-EV1,EV-1,S3-GEN,"NEC 701.32, 620.62",3.42,,14.749,selective (hand model)
-CB-SBE,CB-SEF1,SEF-1,S3-GEN,NEC 701.32,3.17,,17.171,selective (hand model)
+CB-G1,CB-SBE,SBP-1,S3-GEN,NEC 701.32,4.81,,0.225,selective (hand model)
+CB-SBE,CB-EV1,EV-1,S3-GEN,"NEC 701.32, 620.62",3.42,,14.722,selective (hand model)
+CB-SBE,CB-SEF1,SEF-1,S3-GEN,NEC 701.32,2.88,,20.859,selective (hand model)
 CB-G1,CB-OSE,OSP-1,S3-GEN,none (Art. 702),5.11,,0.225,selective (hand model)
-CB-OSE,CB-TOS,TOS-PRI,S3-GEN,none (Art. 702),4.91,4.03,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table
+CB-OSE,CB-TOS,TOS-PRI,S3-GEN,none (Art. 702),4.91,4.04,0.0,overlap in the instantaneous region: needs the manufacturer's selectivity table

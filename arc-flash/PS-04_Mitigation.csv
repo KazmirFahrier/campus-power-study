@@ -1,22 +1,23 @@
 scenario,location,ie_cal_cm2,clearing_device,mitigation,ie_mitigated_cal_cm2,mitigated_by
 S1-MAX,DP-1,8.7,CB-DP1,"Maintenance mode (ERMS) on CB-DP1, NEC 240.87(B)(3); MAIN-1 maintenance mode also covers it",2.06,MAIN-1
-S1-MAX,LAB-1,11.5,none within 2 s (2 s cap),"MAIN-LAB1 is at its lowest instantaneous (5x, 2,000 A), above the 2.55 kA reduced arc current x variation factor: electronic-trip main with maintenance mode, or ERMS on CB-T3",not yet modelled,
-S1-MAX,MCC-1,11.5,CB-MCC1,Maintenance mode on MAIN-1 covers the MCC-1 feeder,1.79,MAIN-1
+S1-MAX,LAB-1,11.5,none within 2 s (2 s cap),"The 2.55 kA reduced arc current is above MAIN-LAB1's nominal instantaneous pickup (lowest setting, 5x, 2,000 A) but inside its tolerance band, so a fast trip cannot be counted on: electronic-trip main with maintenance mode, or ERMS on CB-T3",not yet modelled,
+S1-MAX,MCC-1,11.5,CB-MCC1,Maintenance mode on MAIN-1 covers the MCC-1 feeder,2.69,MAIN-1
 S1-MAX,MSG-1,12.7,MAIN-1,"Maintenance mode (ERMS) on MAIN-1, NEC 240.87(B)(3)",2.27,MAIN-1
-S1-MAX,OSP-2,9.0,none within 2 s (2 s cap),"MAIN-OSP2 instantaneous below the 2.0 kA reduced arc current (electronic trip), or ERMS on CB-TOS",not yet modelled,
-S1-MAX,RP-4,12.5,none within 2 s (2 s cap),Replace CB-RP4 with a breaker whose instantaneous pickup is below the 2.75 kA reduced arc current (or electronic trip with maintenance mode),not yet modelled,
-S1-MAX,T1-SEC,62.6,F-T1,Arc-flash relay AFR-MSG1 (light and current) trips 52-F in maintenance mode; work on the MSG-1 main line side only de-energized,4.02,AFR-MSG1 -> 52-F
+S1-MAX,OSP-2,9.0,none within 2 s (2 s cap),"The 2.0 kA arcing current is below MAIN-OSP2's instantaneous pickup (10x, 2,250 A): electronic-trip main set below that current, or ERMS on CB-TOS",not yet modelled,
+S1-MAX,RP-4,12.5,none within 2 s (2 s cap),"The 2.75 kA reduced arc current is above CB-RP4's nominal instantaneous pickup (10x, 2,250 A) but inside its tolerance band, so a fast trip cannot be counted on: electronic-trip breaker with maintenance mode, set to trip below that current at its highest tolerance",not yet modelled,
+S1-MAX,T1-SEC,62.6,F-T1,Arc-flash relay AFR-MSG1 (light and current) trips 52-F in maintenance mode; work on the MSG-1 main line side only de-energized,6.36,AFR-MSG1 -> 52-F
 S1-MAX,T2-SEC,32.7,none within 2 s (2 s cap),Electronic-trip CB-T2 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
 S1-MAX,T3-SEC,14.1,none within 2 s (2 s cap),Electronic-trip CB-T3 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
 S1-MAX,TOS-SEC,9.6,none within 2 s (2 s cap),Electronic-trip CB-TOS with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
-S2-MIN,LAB-1,11.3,none within 2 s (2 s cap),"MAIN-LAB1 is at its lowest instantaneous (5x, 2,000 A), above the 2.55 kA reduced arc current x variation factor: electronic-trip main with maintenance mode, or ERMS on CB-T3",not yet modelled,
-S2-MIN,MCC-1,10.0,CB-MCC1,Maintenance mode on MAIN-1 covers the MCC-1 feeder,1.56,MAIN-1
+S2-MIN,LAB-1,11.3,none within 2 s (2 s cap),"The 2.55 kA reduced arc current is above MAIN-LAB1's nominal instantaneous pickup (lowest setting, 5x, 2,000 A) but inside its tolerance band, so a fast trip cannot be counted on: electronic-trip main with maintenance mode, or ERMS on CB-T3",not yet modelled,
+S2-MIN,MCC-1,10.0,CB-MCC1,Maintenance mode on MAIN-1 covers the MCC-1 feeder,2.34,MAIN-1
 S2-MIN,MSG-1,10.8,MAIN-1,"Maintenance mode (ERMS) on MAIN-1, NEC 240.87(B)(3)",1.92,MAIN-1
-S2-MIN,OSP-2,8.9,none within 2 s (2 s cap),"MAIN-OSP2 instantaneous below the 2.0 kA reduced arc current (electronic trip), or ERMS on CB-TOS",not yet modelled,
-S2-MIN,RP-4,12.3,none within 2 s (2 s cap),Replace CB-RP4 with a breaker whose instantaneous pickup is below the 2.75 kA reduced arc current (or electronic trip with maintenance mode),not yet modelled,
-S2-MIN,T1-SEC,72.4,F-T1,Arc-flash relay AFR-MSG1 (light and current) trips 52-F in maintenance mode; work on the MSG-1 main line side only de-energized,3.39,AFR-MSG1 -> 52-F
+S2-MIN,OSP-2,8.9,none within 2 s (2 s cap),"The 2.0 kA arcing current is below MAIN-OSP2's instantaneous pickup (10x, 2,250 A): electronic-trip main set below that current, or ERMS on CB-TOS",not yet modelled,
+S2-MIN,RP-4,12.3,none within 2 s (2 s cap),"The 2.75 kA reduced arc current is above CB-RP4's nominal instantaneous pickup (10x, 2,250 A) but inside its tolerance band, so a fast trip cannot be counted on: electronic-trip breaker with maintenance mode, set to trip below that current at its highest tolerance",not yet modelled,
+S2-MIN,T1-SEC,72.4,F-T1,Arc-flash relay AFR-MSG1 (light and current) trips 52-F in maintenance mode; work on the MSG-1 main line side only de-energized,5.37,AFR-MSG1 -> 52-F
 S2-MIN,T2-SEC,31.6,none within 2 s (2 s cap),Electronic-trip CB-T2 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
 S2-MIN,T3-SEC,13.9,none within 2 s (2 s cap),Electronic-trip CB-T3 with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
 S2-MIN,TOS-SEC,9.5,none within 2 s (2 s cap),Electronic-trip CB-TOS with maintenance mode (ERMS) set below the reflected arc current; until then work de-energized,not yet modelled,
-S3-GEN,OSP-1,10.3,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator,0.27,CB-G1
-S3-GEN,SBP-1,10.3,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator; on utility the 400 A feeder clears instantaneously,0.27,CB-G1
+S3-GEN,G1-TERM,11.2,none within 2 s (2 s cap),"No breaker can clear a fault here: CB-G1 is on the load side, so its maintenance mode does not help. Shut G-1 down and lock it out before opening the terminal compartment",none: de-energize,
+S3-GEN,OSP-1,10.3,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator,0.41,CB-G1
+S3-GEN,SBP-1,10.3,none within 2 s (2 s cap),Maintenance mode (ERMS) on CB-G1 when on generator; on utility the 400 A feeder clears instantaneously,0.41,CB-G1

@@ -1,37 +1,38 @@
-location,description,kv,worst_scenario,ibf_ka,iarc_ka,clearing_device,t_clear_s,ie_cal_cm2,afb_in,maintenance_ie_cal_cm2,source
-CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,S1-MAX,10.935,10.057,52-M campus main (A-14),0.5,6.3,103.3,6.34,easypower/arc_flash_easypower.csv
-LIS-1,"600 A fused load-interrupter switch, line side of fuses",13.2,S2-MIN,4.23,3.902,R-52F (51/50 IEEE),0.955,4.8,87.5,0.51,easypower/arc_flash_easypower.csv
-T1-PRI,T-1 primary terminals (load side of the LIS-1 fuses),13.2,S1-MAX,10.11,9.304,F-T1,0.027,0.3,15.4,0.14,easypower/arc_flash_easypower.csv
-MSG-1,"480Y/277 V main switchgear, 3,000 A",0.48,S1-MAX,36.094,24.806,MAIN-1,0.3,12.7,104.8,2.27,easypower/arc_flash_easypower.csv
-CH-1,"Chiller CH-1 starter/disconnect, 300 hp",0.48,S1-MAX,25.757,18.828,CB-CH1,0.065,3.2,33.3,1.54,easypower/arc_flash_easypower.csv
-MCC-1,"Motor control center, 800 A",0.48,S1-MAX,28.498,21.107,CB-MCC1,0.22,11.5,74,1.79,easypower/arc_flash_easypower.csv
-P-1,Pump P-1 disconnect (75 hp motor branch),0.48,S1-MAX,13.958,10.467,CB-P1,0.015,0.4,8.9,0.38,easypower/arc_flash_easypower.csv
-DP-1,"Distribution panel/switchboard, 1,200 A",0.48,S1-MAX,33.017,23.177,CB-DP1,0.22,8.7,82.7,2.06,easypower/arc_flash_easypower.csv
-LP-1,"480Y/277 V lighting panel, 225 A (floor 1-2)",0.48,S1-MAX,21.687,16.541,CB-LP1,0.013,0.5,10.6,0.59,easypower/arc_flash_easypower.csv
-LP-2,"480Y/277 V lighting panel, 225 A (floor 3)",0.48,S1-MAX,17.665,13.595,CB-LP2,0.014,0.4,9.6,0.47,easypower/arc_flash_easypower.csv
-LP-3,"480Y/277 V lighting panel, 225 A (floor 4)",0.48,S1-MAX,14.828,11.43,CB-LP3,0.015,0.4,8.8,0.38,easypower/arc_flash_easypower.csv
-T2-PRI,T-2 primary terminals,0.48,S1-MAX,32.236,22.743,CB-T2,0.018,1.1,17,0.97,easypower/arc_flash_easypower.csv
-DP-2,"208Y/120 V distribution panel, 1,000 A",0.208,S1-MAX,14.253,6.616,MAIN-DP2,0.052,0.8,14.1,,easypower/arc_flash_easypower.csv
-RP-1,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,10.984,5.048,CB-RP1,0.018,0.2,6.1,0.18,easypower/arc_flash_easypower.csv
-RP-2,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,9.541,4.344,CB-RP2,0.019,0.2,5.7,0.15,easypower/arc_flash_easypower.csv
-RP-3,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,8.066,3.122,CB-RP3,0.029,0.2,6.1,0.12,easypower/arc_flash_easypower.csv
-RP-4,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,7.186,2.754,none within 2 s (2 s cap),2.0,12.5,78,,easypower/arc_flash_easypower.csv
-T3-PRI,T-3 primary terminals,0.48,S1-MAX,25.404,18.6,CB-T3,0.012,0.6,11.6,0.7,easypower/arc_flash_easypower.csv
-LAB-1,"208Y/120 V laboratory panel, 400 A",0.208,S1-MAX,6.689,2.547,none within 2 s (2 s cap),2.0,11.5,74.1,,easypower/arc_flash_easypower.csv
-G-1,Generator G-1 output breaker enclosure,0.48,S3-GEN,3.33,2.35,none within 2 s (2 s cap),2.0,7.1,72.7,0.29,easypower/arc_flash_easypower.csv
-EDP-1,"Emergency/standby switchboard, 800 A",0.48,S3-GEN,3.297,2.325,none within 2 s (2 s cap),2.0,7.0,72.2,0.28,easypower/arc_flash_easypower.csv
-LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,S1-MAX,18.822,14.459,CB-LSN,0.013,0.4,9.5,0.52,easypower/arc_flash_easypower.csv
-TLS-PRI,TX-LS primary terminals,0.48,S1-MAX,10.116,7.528,CB-TLS,0.014,0.3,6.9,0.26,easypower/arc_flash_easypower.csv
-LS-2,"Life-safety panel 208Y/120 V, 100 A",0.208,S1-MAX,2.123,0.846,none within 2 s (2 s cap),2.0,3.6,35.5,2.34,easypower/arc_flash_easypower.csv
-SBP-1,"Legally required standby panel 480 V, 400 A (fed by ATS-SB)",0.48,S3-GEN,3.259,2.359,none within 2 s (2 s cap),2.0,10.3,69.2,0.27,easypower/arc_flash_easypower.csv
-EV-1,Elevator EV-1 disconnect (40 hp),0.48,S1-MAX,5.684,4.122,CB-EV1,0.015,0.1,4.9,0.14,easypower/arc_flash_easypower.csv
-EV-2,Elevator EV-2 disconnect (40 hp),0.48,S1-MAX,5.684,4.122,CB-EV2,0.015,0.1,4.9,0.14,easypower/arc_flash_easypower.csv
-SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,S1-MAX,4.53,3.248,CB-SEF1,0.017,0.1,4.4,0.1,easypower/arc_flash_easypower.csv
-OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,S3-GEN,3.252,2.353,none within 2 s (2 s cap),2.0,10.3,69.1,0.27,easypower/arc_flash_easypower.csv
-TOS-PRI,TX-OS primary terminals,0.48,S1-MAX,21.045,15.653,CB-TOS,0.013,0.5,10.5,0.58,easypower/arc_flash_easypower.csv
-OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,S1-MAX,4.759,2.038,none within 2 s (2 s cap),2.0,9.0,63.4,,easypower/arc_flash_easypower.csv
-T1-SEC,T-1 secondary terminals and MSG-1 main line side,0.48,S2-MIN,30.354,18.994,F-T1,1.447,72.4,234.2,3.39,easypower/arc_flash_easypower.csv
-T2-SEC,T-2 secondary terminals (line side of the DP-2 main),0.208,S1-MAX,14.564,6.425,none within 2 s (2 s cap),2.0,32.7,142.5,,easypower/arc_flash_easypower.csv
-T3-SEC,T-3 secondary terminals (line side of the LAB-1 main),0.208,S1-MAX,6.852,2.892,none within 2 s (2 s cap),2.0,14.1,84.1,,easypower/arc_flash_easypower.csv
-TLS-SEC,TX-LS secondary terminals (line side of the LS-2 main),0.208,S1-MAX,2.186,0.836,none within 2 s (2 s cap),2.0,3.8,37.2,,easypower/arc_flash_easypower.csv
-TOS-SEC,TX-OS secondary terminals (line side of the OSP-2 main),0.208,S1-MAX,4.916,2.015,none within 2 s (2 s cap),2.0,9.6,66.3,,easypower/arc_flash_easypower.csv
+location,description,kv,worst_scenario,ibf_ka,iarc_ka,clearing_device,t_clear_s,ie_cal_cm2,afb_in,maintenance_ie_cal_cm2,maintenance_scenario,source
+CAMPUS-13.2,Campus 13.2 kV switchgear bus (source),13.2,S1-MAX,10.935,10.057,52-M campus main (A-14),0.5,6.3,103.3,,,easypower/arc_flash_easypower.csv
+LIS-1,"600 A fused load-interrupter switch, line side of fuses",13.2,S2-MIN,4.23,3.902,R-52F (51/50 IEEE),0.955,4.8,87.5,1.15,S1-MAX,easypower/arc_flash_easypower.csv
+T1-PRI,T-1 primary terminals (load side of the LIS-1 fuses),13.2,S1-MAX,10.11,9.304,F-T1,0.027,0.3,15.4,,,easypower/arc_flash_easypower.csv
+MSG-1,"480Y/277 V main switchgear, 3,000 A",0.48,S1-MAX,36.094,24.806,MAIN-1,0.3,12.7,104.8,2.27,S1-MAX,easypower/arc_flash_easypower.csv
+CH-1,"Chiller CH-1 starter/disconnect, 300 hp",0.48,S1-MAX,25.757,18.828,CB-CH1,0.065,3.2,33.3,,,easypower/arc_flash_easypower.csv
+MCC-1,"Motor control center, 800 A",0.48,S1-MAX,28.498,21.107,CB-MCC1,0.22,11.5,74,2.69,S1-MAX,easypower/arc_flash_easypower.csv
+P-1,Pump P-1 disconnect (75 hp motor branch),0.48,S1-MAX,13.958,10.467,CB-P1,0.015,0.4,8.9,,,easypower/arc_flash_easypower.csv
+DP-1,"Distribution panel/switchboard, 1,200 A",0.48,S1-MAX,33.017,23.177,CB-DP1,0.22,8.7,82.7,2.06,S1-MAX,easypower/arc_flash_easypower.csv
+LP-1,"480Y/277 V lighting panel, 225 A (floor 1-2)",0.48,S1-MAX,21.687,16.541,CB-LP1,0.013,0.5,10.6,,,easypower/arc_flash_easypower.csv
+LP-2,"480Y/277 V lighting panel, 225 A (floor 3)",0.48,S1-MAX,17.665,13.595,CB-LP2,0.014,0.4,9.6,,,easypower/arc_flash_easypower.csv
+LP-3,"480Y/277 V lighting panel, 225 A (floor 4)",0.48,S1-MAX,14.828,11.43,CB-LP3,0.015,0.4,8.8,,,easypower/arc_flash_easypower.csv
+T2-PRI,T-2 primary terminals,0.48,S1-MAX,32.236,22.743,CB-T2,0.018,1.1,17,,,easypower/arc_flash_easypower.csv
+DP-2,"208Y/120 V distribution panel, 1,000 A",0.208,S1-MAX,14.253,6.616,MAIN-DP2,0.052,0.8,14.1,,,easypower/arc_flash_easypower.csv
+RP-1,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,10.984,5.048,CB-RP1,0.018,0.2,6.1,,,easypower/arc_flash_easypower.csv
+RP-2,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,9.541,4.344,CB-RP2,0.019,0.2,5.7,,,easypower/arc_flash_easypower.csv
+RP-3,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,8.066,3.122,CB-RP3,0.029,0.2,6.1,,,easypower/arc_flash_easypower.csv
+RP-4,"208Y/120 V receptacle panel, 225 A",0.208,S1-MAX,7.186,2.754,none within 2 s (2 s cap),2.0,12.5,78,,,easypower/arc_flash_easypower.csv
+T3-PRI,T-3 primary terminals,0.48,S1-MAX,25.404,18.6,CB-T3,0.012,0.6,11.6,,,easypower/arc_flash_easypower.csv
+LAB-1,"208Y/120 V laboratory panel, 400 A",0.208,S1-MAX,6.689,2.547,none within 2 s (2 s cap),2.0,11.5,74.1,,,easypower/arc_flash_easypower.csv
+G-1,Generator G-1 output breaker enclosure,0.48,S3-GEN,3.33,2.35,none within 2 s (2 s cap),2.0,7.1,72.7,0.29,S3-GEN,easypower/arc_flash_easypower.csv
+EDP-1,"Emergency/standby switchboard, 800 A",0.48,S3-GEN,3.297,2.325,none within 2 s (2 s cap),2.0,7.0,72.2,0.28,S3-GEN,easypower/arc_flash_easypower.csv
+LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,S1-MAX,18.822,14.459,CB-LSN,0.013,0.4,9.5,,,easypower/arc_flash_easypower.csv
+TLS-PRI,TX-LS primary terminals,0.48,S1-MAX,10.116,7.528,CB-TLS,0.014,0.3,6.9,,,easypower/arc_flash_easypower.csv
+LS-2,"Life-safety panel 208Y/120 V, 100 A",0.208,S1-MAX,2.123,0.846,none within 2 s (2 s cap),2.0,3.6,35.5,,,easypower/arc_flash_easypower.csv
+SBP-1,"Legally required standby panel 480 V, 400 A (fed by ATS-SB)",0.48,S3-GEN,3.259,2.359,none within 2 s (2 s cap),2.0,10.3,69.2,1.23,S1-MAX,easypower/arc_flash_easypower.csv
+EV-1,Elevator EV-1 disconnect (40 hp),0.48,S1-MAX,5.684,4.122,CB-EV1,0.015,0.1,4.9,,,easypower/arc_flash_easypower.csv
+EV-2,Elevator EV-2 disconnect (40 hp),0.48,S1-MAX,5.684,4.122,CB-EV2,0.015,0.1,4.9,,,easypower/arc_flash_easypower.csv
+SEF-1,Smoke exhaust fan SEF-1 disconnect (50 hp),0.48,S1-MAX,4.53,3.248,CB-SEF1,0.017,0.1,4.4,,,easypower/arc_flash_easypower.csv
+OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,S3-GEN,3.252,2.353,none within 2 s (2 s cap),2.0,10.3,69.1,1.19,S1-MAX,easypower/arc_flash_easypower.csv
+TOS-PRI,TX-OS primary terminals,0.48,S1-MAX,21.045,15.653,CB-TOS,0.013,0.5,10.5,,,easypower/arc_flash_easypower.csv
+OSP-2,"Optional standby panel 208Y/120 V (lab freezers), 225 A",0.208,S1-MAX,4.759,2.038,none within 2 s (2 s cap),2.0,9.0,63.4,,,easypower/arc_flash_easypower.csv
+T1-SEC,T-1 secondary terminals and MSG-1 main line side,0.48,S2-MIN,30.354,18.994,F-T1,1.447,72.4,234.2,6.36,S1-MAX,easypower/arc_flash_easypower.csv
+T2-SEC,T-2 secondary terminals (line side of the DP-2 main),0.208,S1-MAX,14.564,6.425,none within 2 s (2 s cap),2.0,32.7,142.5,,,easypower/arc_flash_easypower.csv
+T3-SEC,T-3 secondary terminals (line side of the LAB-1 main),0.208,S1-MAX,6.852,2.892,none within 2 s (2 s cap),2.0,14.1,84.1,,,easypower/arc_flash_easypower.csv
+TLS-SEC,TX-LS secondary terminals (line side of the LS-2 main),0.208,S1-MAX,2.186,0.836,none within 2 s (2 s cap),2.0,3.8,37.2,,,easypower/arc_flash_easypower.csv
+TOS-SEC,TX-OS secondary terminals (line side of the OSP-2 main),0.208,S1-MAX,4.916,2.015,none within 2 s (2 s cap),2.0,9.6,66.3,,,easypower/arc_flash_easypower.csv
+G1-TERM,G-1 generator terminals (line side of CB-G1),0.48,S3-GEN,3.33,2.35,none within 2 s (2 s cap),2.0,11.2,72.7,,,easypower/arc_flash_easypower.csv
