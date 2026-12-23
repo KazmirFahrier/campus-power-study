@@ -333,7 +333,8 @@ def hand_checks(path):
     ws.column_dimensions["B"].width = 18
 
     # ---------------- comparison tables (filled from the CSVs) ----------------
-    for name, title in (("short_circuit.csv", "SC results (network)"), ("arc_flash.csv", "AF results (network)"),
+    for name, title in (("short_circuit.csv", "SC results (network)"), ("transfer_switches.csv", "Transfer switches"),
+                        ("arc_flash.csv", "AF results (network)"),
                         ("load_flow_branches.csv", "LF loading (network)"), ("motor_start.csv", "Motor start (network)")):
         rows = read_csv(name)
         sheet(wb, title, list(rows[0].keys()), [list(r.values()) for r in rows])

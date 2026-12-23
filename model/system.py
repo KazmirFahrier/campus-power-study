@@ -151,6 +151,18 @@ TAPS = {"T-1": -2.5, "T-2": -2.5}   # ASSUME: set in the load-flow study (PS-05)
 
 INTERNAL_BUSES = [("T2-SEC", 0.208), ("T3-SEC", 0.208), ("TLS-SEC", 0.208), ("TOS-SEC", 0.208)]
 
+# Source terminals: the line side of a main or generator breaker. Each is its own arc-flash location, because the
+# breaker beside it cannot clear a fault there. The hand checks, the EasyPower export and the labels all read this list.
+SOURCE_TERMINALS = [
+    # name,     kv,    eq,        description,                                           panel whose main it feeds
+    ("T1-SEC",  0.48,  "LV-TERM", "T-1 secondary terminals and MSG-1 main line side",       "MSG-1"),
+    ("T2-SEC",  0.208, "LV-TERM", "T-2 secondary terminals (line side of the DP-2 main)",   "DP-2"),
+    ("T3-SEC",  0.208, "LV-TERM", "T-3 secondary terminals (line side of the LAB-1 main)",  "LAB-1"),
+    ("TLS-SEC", 0.208, "LV-TERM", "TX-LS secondary terminals (line side of the LS-2 main)", "LS-2"),
+    ("TOS-SEC", 0.208, "LV-TERM", "TX-OS secondary terminals (line side of the OSP-2 main)", "OSP-2"),
+    ("G1-TERM", 0.48,  "LV-TERM", "G-1 generator terminals (line side of CB-G1)",           "G-1"),
+]
+
 # ---------------------------------------------------------------------------------------------
 # Generator
 # ---------------------------------------------------------------------------------------------
@@ -240,7 +252,7 @@ DEVICES = [
     ("CB-RP4", "mccb",   "DP-2",        "RP-4",    225,  {"inst_x": 10}),
     ("MAIN-LAB1","mccb", "T3-SEC",      "LAB-1",   400,  {"inst_x": 5}),    # arc flash: was 10x (8.8 cal/cm2 at LAB-1)
     ("CB-G1",  "lvpcb",  "G-1",         "G-1",     800,  {"ltpu": 1.0, "ltd": 12, "stpu": 5.0, "std": 0.2, "inst": None,
-                                                          "ermx": 1.5}),   # STPU above the EDP-1 feeder MCCB inst (NEC 700.32/701.32); ERMS for arc flash
+                                                          "ermx": 1.5}),   # STPU equals the 400 A feeder MCCB inst (4,000 A); the 0.2 s delay gives the selectivity (NEC 700.32/701.32); ERMS for arc flash
     ("CB-LSE", "mccb",   "EDP-1",       "ATS-LS:E", 150, {"inst_x": 10}),
     ("CB-SBE", "mccb",   "EDP-1",       "ATS-SB:E", 400, {"inst_x": 10}),
     ("CB-OSE", "mccb",   "EDP-1",       "ATS-OS:E", 400, {"inst_x": 10}),
@@ -273,15 +285,18 @@ SCENARIOS = {
 
 # ---------------------------------------------------------------------------------------------
 # Arc-flash equipment parameters by class (IEEE1584-T8). gap mm, working distance mm, enclosure mm (h, w, d)
+# These are the inputs the EasyPower runs used, so the two models compare like for like (A-11). A panel no more
+# than 203.2 mm (8 in) deep would count as a shallow enclosure in IEEE 1584-2018, with about a third less energy.
 # ---------------------------------------------------------------------------------------------
 AF_CLASS = {
     "MV-SWGR":   {"ec": "VCB", "gap": 152.0, "d": 914.4, "box": (1143.0, 762.0, 762.0)},
     "MV-SWITCH": {"ec": "VCB", "gap": 152.0, "d": 914.4, "box": (1143.0, 762.0, 762.0)},
     "LV-SWGR":   {"ec": "VCB", "gap": 32.0,  "d": 609.6, "box": (508.0, 508.0, 508.0)},
     "LV-SWBD":   {"ec": "VCB", "gap": 32.0,  "d": 609.6, "box": (508.0, 508.0, 508.0)},
-    "LV-MCC":    {"ec": "VCB", "gap": 25.0,  "d": 457.2, "box": (355.6, 304.8, 203.2)},
-    "LV-PANEL":  {"ec": "VCB", "gap": 25.0,  "d": 457.2, "box": (355.6, 304.8, 203.2)},
-    "LV-DISC":   {"ec": "VCB", "gap": 25.0,  "d": 457.2, "box": (355.6, 304.8, 203.2)},
+    "LV-MCC":    {"ec": "VCB", "gap": 25.0,  "d": 457.2, "box": (355.6, 304.8, 254.0)},
+    "LV-PANEL":  {"ec": "VCB", "gap": 25.0,  "d": 457.2, "box": (355.6, 304.8, 254.0)},
+    "LV-DISC":   {"ec": "VCB", "gap": 32.0,  "d": 457.2, "box": (355.6, 304.8, 254.0)},
+    "LV-TERM":   {"ec": "VCB", "gap": 32.0,  "d": 457.2, "box": (508.0, 508.0, 508.0)},   # source terminals, 18 in
 }
 
 ASSUMPTIONS = [
@@ -289,16 +304,16 @@ ASSUMPTIONS = [
     "A-2 Utility (campus) source: 250 MVA maximum and 100 MVA minimum three-phase fault duty at 13.2 kV (plan); X/R = 15 at the campus bus.",
     "A-3 Pre-fault voltage 1.0 pu for short circuit; 13.2 kV campus bus held at 1.00 pu for load flow.",
     "A-4 Cable impedances from NEC Chapter 9 Table 9 (copper, PVC conduit) at 75 C; 15 kV cable from a Southwire MV-105 data sheet. Zero-sequence cable impedance taken as 3 x positive sequence.",
-    "A-5 Transformer X/R ratios and the impedances of T-2, T-3, TX-LS and TX-OS are typical values; T-1 is 5.75% on 2,000 kVA per the plan. All transformers delta-wye, secondary solidly grounded, taps at nominal.",
+    "A-5 Transformer X/R ratios and the impedances of T-2, T-3, TX-LS and TX-OS are typical values; T-1 is 5.75% on 2,000 kVA per the plan. All transformers delta-wye, secondary solidly grounded. T-1 and T-2 are on their -2.5% primary taps (set in the load-flow study), the others at nominal; the short-circuit hand checks use nominal ratios.",
     "A-6 Generator G-1: 625 kVA, 480 V, X\"d = 0.15 pu, X2 = 0.15 pu, X0 = 0.07 pu, X/R = 12, solidly grounded neutral. A real study uses the vendor's data sheet and decrement curve.",
     "A-7 Induction motors: X\" = 0.167 pu on kVA = hp; X/R 10 above 50 hp and 6 at 50 hp and below; efficiency 0.93, running pf 0.86, locked-rotor current 6 x FLA at 0.25 pf.",
     "A-8 Running loads: motors at the listed load factor; panel loads as listed (constant kVA). The loads were set so T-1 runs near 70% and G-1 near 60% of rating (plan).",
     "A-9 VFD-fed motors (AHU-1..3, EV-1, EV-2, EF-1..3) do not contribute fault current. CH-1 has a soft starter with bypass and contributes; P-1..P-4, CTF-1, CTF-2 and SEF-1 start across the line.",
     "A-10 Scenario S2-MIN has the chiller off (winter); S3-GEN has the utility out and all three transfer switches on emergency.",
-    "A-11 Arc flash: IEEE 1584-2018, VCB electrodes, typical gaps, working distances and enclosure sizes from IEEE 1584-2018 Tables 8 and 10. Clearing time capped at 2 s where a person can move away (IEEE 1584-2018 B.1.2); results above 2 s without the cap are listed.",
+    "A-11 Arc flash: IEEE 1584-2018, VCB electrodes, typical gaps, working distances and enclosure sizes from IEEE 1584-2018 Tables 8 and 10. Panelboards, motor control centers and disconnects are taken as more than 203.2 mm (8 in) deep, as in the EasyPower runs; a shallower panel would have about a third less energy. Source terminals (transformer secondaries, generator terminals) are at 457.2 mm (18 in). Clearing time capped at 2 s where a person can move away (IEEE 1584-2018 6.9.1); results above 2 s without the cap are listed.",
     "A-12 208 V equipment is calculated with the IEEE 1584-2018 model like the rest (the 2018 edition removed the 125 kVA exemption); results are reported, not assumed zero.",
     "A-13 Out of scope (plan): 13.2 kV ground-fault protection, harmonics, stability, grounding design and field data collection.",
     "A-14 Campus side (fictional, for the one-line and the arc-flash result at the campus bus only): the utility's 13.2 kV service device and the campus main breaker 52-M are upstream of the campus bus; 52-M relay is taken as definite time 0.40 s plus a 5-cycle breaker, 0.5 s total clearing. Real values come from the campus.",
-    "A-15 Arc flash at a panel or switchboard bus is cleared by that equipment's own main breaker (main taken as isolated from the bus); the line side of a main is a separate location cleared by the upstream device (T1-SEC is the MSG-1 example). The EasyPower model uses the same choice.",
-    "A-16 Settings in this file are the study's recommended settings. 52-F and CB-G1 were set for selective coordination (52-F above the T-1 fuses; CB-G1 short-time pickup above the EDP-1 feeder instantaneous trips, NEC 700.32 and 701.32). Maintenance-mode settings (MAIN-1 and CB-DP1 ERMS per NEC 240.87, CB-G1 ERMS, the 52-F maintenance group and arc-flash relay AFR-MSG1) apply only while someone works on energized equipment.",
+    "A-15 Arc flash at a panel or switchboard bus is cleared by that equipment's own main breaker (main taken as isolated from the bus); the line side of a main is a separate location cleared by the upstream device (T1-SEC is the MSG-1 example). The EasyPower model uses the same choice. In a panelboard the main shares the enclosure, so the label also gives the energy on the line side of the main.",
+    "A-16 Settings in this file are the study's recommended settings. 52-F and CB-G1 were set for selective coordination (52-F above the T-1 fuses; CB-G1 short-time pickup at 4,000 A, equal to the instantaneous pickup of the 400 A EDP-1 feeders and delayed 0.2 s behind it, NEC 700.32 and 701.32). Maintenance-mode settings (MAIN-1 and CB-DP1 ERMS per NEC 240.87, CB-G1 ERMS, the 52-F maintenance group and arc-flash relay AFR-MSG1) apply only while someone works on energized equipment.",
 ]

@@ -4,6 +4,7 @@
   load_flow.csv       bus voltages and branch loading
   motor_start.csv     voltage dip when the largest across-the-line motor starts
   arc_flash.csv       IEEE 1584-2018 incident energy, arc-flash boundary, clearing device
+  transfer_switches.csv  fault duty at each transfer switch and the withstand and closing rating it needs
 
 Portfolio study of a fictional system. Not a sealed engineering study.
 """
@@ -25,11 +26,12 @@ from arcflash.ieee_1584.units import kV, kA, mm, sec, cal_per_sq_cm  # noqa: E40
 
 OUT = os.path.join(HERE, "out")
 EQ = {b[0]: b for b in S.BUSES}
-AF_LOCATIONS = [b[0] for b in S.BUSES] + ["T1-SEC"]
-AF_EQ = dict({b[0]: b[2] for b in S.BUSES}, **{"T1-SEC": "LV-SWGR"})
-AF_DESC = dict({b[0]: b[4] for b in S.BUSES}, **{"T1-SEC": "MSG-1 main breaker line side (T-1 secondary)"})
+AF_LOCATIONS = [b[0] for b in S.BUSES] + [t[0] for t in S.SOURCE_TERMINALS]
+AF_EQ = {**{b[0]: b[2] for b in S.BUSES}, **{t[0]: t[2] for t in S.SOURCE_TERMINALS}}
+AF_DESC = {**{b[0]: b[4] for b in S.BUSES}, **{t[0]: t[3] for t in S.SOURCE_TERMINALS}}
 UPSTREAM_CLEAR_S = 0.5   # A-14: campus source protection, assumed definite time at the campus bus
 CAP_S = 2.0
+WCR_STEPS = [10, 14, 18, 22, 25, 30, 35, 42, 50, 65, 85, 100]   # kA, common short-circuit rating steps
 
 
 def w(name, rows, header):
@@ -53,10 +55,10 @@ def short_circuit_all():
             r = res[b]
             eq = EQ[b][2]
             rating = EQ[b][3]
-            mf = N.asym_factor(r["xr"], eq, r["i3_ka"], r["kv"])
+            mf = N.asym_factor(r["xr"], eq, rating, r["kv"])
             duty = r["i3_ka"] * mf
             lg = r["ilg_ka"] if r["kv"] < 1 else None
-            duty_lg = lg * N.asym_factor(r["xr"], eq, lg, r["kv"]) if lg else None
+            duty_lg = lg * mf if lg else None
             worst = max(duty, duty_lg or 0)
             rows.append([sc, b, r["kv"], round(r["i3_ka"], 2), round(lg, 2) if lg else "",
                          round(r["xr"], 2), round(mf, 3), round(worst, 2), rating,
@@ -64,6 +66,41 @@ def short_circuit_all():
     w("short_circuit.csv", rows, ["scenario", "bus", "kv", "i3_sym_ka", "ilg_sym_ka", "xr", "mf",
                                   "duty_ka_adj", "rating_ka", "pct_of_rating", "check"])
     return res_all
+
+
+def easypower_momentary(scenario, bus):
+    """EasyPower momentary symmetrical current in kA, or None when the EasyPower results are not exported."""
+    path = os.path.join(HERE, "..", "easypower", "results", f"mom_{scenario}_LM.csv")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8-sig") as f:
+            for r in list(csv.reader(f))[2:]:
+                if r and r[0] == bus:
+                    return float(r[2]) / 1000.0
+    return None
+
+
+def transfer_switches(sc_all):
+    """Highest fault duty at the terminals of each transfer switch, from either source, and the smallest rating step
+    that covers it in both models (EasyPower reads higher on these branches). The study names no switch model: the
+    withstand and closing rating (UL 1008) is given by the manufacturer for a specific upstream breaker or a stated
+    time, so the breaker is listed beside the duty."""
+    rows = []
+    for name, load, nsrc, esrc, amps, article in S.ATS:
+        for side, source in (("N", nsrc), ("E", esrc)):
+            node = f"{name}:{side}"
+            dev = next(d for d in S.DEVICES if d[3] == node)
+            sc, r = max(((sc, res[node]) for sc, (_net, res) in sc_all.items() if node in res),
+                        key=lambda x: max(x[1]["i3_ka"], x[1]["ilg_ka"]))
+            ep = easypower_momentary(sc, load)   # the load bus is the other end of the closed switch
+            i = max(r["i3_ka"], r["ilg_ka"], ep or 0.0)
+            step = next(k for k in WCR_STEPS if i * N.asym_factor(r["xr"], "ATS", k, r["kv"]) <= k)
+            duty = i * N.asym_factor(r["xr"], "ATS", step, r["kv"])
+            rows.append([name, amps, article, "normal" if side == "N" else "emergency", source, sc,
+                         round(r["i3_ka"], 2), round(r["ilg_ka"], 2), round(ep, 2) if ep else "",
+                         round(r["xr"], 2), round(duty, 2),
+                         f"{dev[0]} {dev[4]} A {dev[1].upper()}", step])
+    w("transfer_switches.csv", rows, ["ats", "amps", "nec_article", "side", "source_bus", "scenario", "i3_sym_ka",
+                                      "ilg_sym_ka", "ezp_i3_sym_ka", "xr", "duty_ka_adj", "upstream_device", "min_wcr_ka"])
 
 
 def load_flow_all():
@@ -167,8 +204,10 @@ def arc_flash_all(sc_all, maint=False):
                     td = D.trip_time(dev, idev, maint=maint)
                     if td < t:
                         t, who = td, dev[0]
-                if who is None:
+                if who is None and loc == S.UTILITY["bus"]:
                     t, who = UPSTREAM_CLEAR_S, "52-M campus main (A-14)"
+                elif who is None:
+                    who = "none"
                 if maint:
                     for afr, locs, trips, t_det, t_brk in S.ARC_FLASH_RELAYS:
                         if loc in locs and (t_det + t_brk) < t:
@@ -191,6 +230,7 @@ def arc_flash_all(sc_all, maint=False):
 
 if __name__ == "__main__":
     sc_all = short_circuit_all()
+    transfer_switches(sc_all)
     load_flow_all()
     motor_start()
     arc_flash_all(sc_all)
