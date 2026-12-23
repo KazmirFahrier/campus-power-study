@@ -12,12 +12,14 @@ Benchmarks drawn on each plot (SUCF 26-2):
 
 Portfolio study of a fictional system. Not a sealed engineering study.
 
-Run:  python tcc/build_tcc.py   (writes tcc/PS-03_TCC_Hand_Model.pdf, tcc/settings.csv, tcc/coordination.csv)
+Run:  python tcc/build_tcc.py   (writes tcc/PS-03_TCC_Hand_Model.pdf, tcc/settings.csv, tcc/coordination.csv and
+tcc/coordination_ground_fault.csv)
 """
 import csv
 import math
 import os
 import sys
+import textwrap
 
 import matplotlib
 matplotlib.use("Agg")
@@ -31,6 +33,7 @@ sys.path.insert(0, os.path.join(ROOT, "calcs"))
 sys.path.insert(0, os.path.join(ROOT, "model"))
 import system as S  # noqa: E402
 import devices as D  # noqa: E402
+import network as N  # noqa: E402
 
 NOTE = "Portfolio study of a fictional system. Not a sealed engineering study."
 DEV = {d[0]: d for d in S.DEVICES}
@@ -48,6 +51,17 @@ with open(os.path.join(ROOT, "calcs", "out", "short_circuit.csv")) as f:
     for r in csv.DictReader(f):
         SC.setdefault(r["bus"], {})[r["scenario"]] = (float(r["i3_sym_ka"]),
                                                      float(r["ilg_sym_ka"]) if r["ilg_sym_ka"] else None)
+
+# current through each device for a fault at each bus: a motor on the faulted bus adds to the bus fault but its
+# current does not pass through the devices upstream
+THROUGH = {}
+for _sc in S.SCENARIOS:
+    _net = N.Net(_sc)
+    _branch = {dev[0]: br for br, dev in D.device_on_branch(_net).items()}
+    _from = {b[0]: b[1] for b in _net.branches}
+    for _bus, _r in N.short_circuit(_net).items():
+        for _dev, _br in _branch.items():
+            THROUGH[_sc, _dev, _bus] = _r["branch_ka"][_br] * _net.kv[_from[_br]] / _r["kv"]   # kA at the bus voltage
 
 KCMIL = {"14": 4.11, "12": 6.53, "10": 10.38, "8": 16.51, "6": 26.24, "4": 41.74, "3": 52.62, "2": 66.36,
          "1": 83.69, "1/0": 105.6, "2/0": 133.1, "3/0": 167.8, "4/0": 211.6, "250": 250, "300": 300, "350": 350,
@@ -69,11 +83,9 @@ def dev_curve(name, kv_ref, maint=False):
 
 
 def fuse_melt(name, kv_ref):
-    e = DEV[name][5]["e"]
     k = dev_kv(name)
-    I = I_GRID * kv_ref / k
-    t = 600.0 * (2.4 * e / I) ** 4
-    t[(I <= 2.4 * e) | (t < 0.01)] = np.nan
+    t = np.array([D.fuse_melt_time(I * kv_ref / k, DEV[name][5]) for I in I_GRID])
+    t[(t > 1000) | (t < 0.01)] = np.nan
     return t
 
 
@@ -87,8 +99,8 @@ def gf_curve(name, kv_ref):
 
 def xfmr_damage(name, kv_ref, source_mva=None):
     """Dry-type through-fault damage curve (IEEE C57.12.59, simplified): thermal I^2 t = 1250 (pu, s) from
-    3.5 pu to the maximum through-fault current; Category II/III units add the frequent-fault mechanical
-    curve I^2 t = 2 Isc^2 from 70% (Cat II) or 50% (Cat III) of the maximum through-fault current."""
+    3.5 pu to the maximum through-fault current; Category II units (501 to 5,000 kVA three-phase) add the
+    frequent-fault mechanical curve I^2 t = 2 Isc^2 from 70% of the maximum through-fault current."""
     _, _, _, kva, kvp, kvs, z, *_ = XF[name]
     fla = kva / (math.sqrt(3) * kv_ref)
     zt = z / 100.0
@@ -96,11 +108,9 @@ def xfmr_damage(name, kv_ref, source_mva=None):
     isc = 1.0 / (zt + zs)
     pu = np.linspace(3.5, isc, 300)
     t = 1250.0 / pu ** 2
-    cat = "I" if kva <= 500 else ("II" if kva <= 1500 else "III")
-    if cat != "I":
-        lo = 0.7 if cat == "II" else 0.5
-        tm = np.where(pu >= lo * isc, 2.0 * isc ** 2 / pu ** 2, t)
-        t = tm
+    cat = "I" if kva <= 500 else "II"
+    if cat == "II":
+        t = np.where(pu >= 0.7 * isc, 2.0 * isc ** 2 / pu ** 2, t)
     return pu * fla, t, cat, fla
 
 
@@ -133,14 +143,16 @@ def motor_start(name, kv_ref, mult=None, t_acc=None):
     return xs, ys, fla
 
 
-def fault_lines(ax, bus, kv_ref, scen=("S1-MAX", "S3-GEN"), color="0.35"):
+def fault_lines(ax, bus, kv_ref, scen=("S1-MAX", "S3-GEN"), color="0.35", through=None):
+    """Mark the bus fault current, or with through=<device> only the part of it that passes that device."""
     for sc in scen:
         v = SC.get(bus, {}).get(sc)
         if v:
-            I = v[0] * 1000.0 * KV[bus] / kv_ref
+            ka = THROUGH[sc, through, bus] if through else v[0]
+            I = ka * 1000.0 * KV[bus] / kv_ref
             ax.axvline(I, color=color, lw=0.8, ls=(0, (1, 2)))
-            ax.text(I, 700, f" {bus} {sc} {v[0]:.1f} kA", rotation=90, va="top", ha="right", fontsize=6,
-                    color=color)
+            ax.text(I, 700, f" {bus} {sc} {ka:.1f} kA" + (f" through {through}" if through else ""), rotation=90,
+                    va="top", ha="right", fontsize=6, color=color)
 
 
 COLORS = ["#1f4e79", "#c0504d", "#4f8a10", "#8064a2", "#d18f00", "#2a9d8f", "#6b4226"]
@@ -155,8 +167,9 @@ def new_plot(title, kv_ref, subtitle):
     ax.grid(True, which="both", lw=0.3, color="0.85")
     ax.set_xlabel(f"Current in amperes at {kv_ref * 1000:.0f} V" if kv_ref < 1 else f"Current in amperes at {kv_ref} kV")
     ax.set_ylabel("Time in seconds (total clearing)")
-    ax.set_title(title, fontsize=12, loc="left", fontweight="bold")
-    fig.text(0.125, 0.905, subtitle, fontsize=8, color="0.3")
+    lines = textwrap.wrap(subtitle, 150)
+    ax.set_title(title, fontsize=12, loc="left", fontweight="bold", pad=8 + 12 * len(lines))
+    ax.text(0, 1.012, "\n".join(lines), transform=ax.transAxes, fontsize=8, color="0.3", va="bottom")
     fig.text(0.5, 0.015, NOTE + "  Hand-model curves (calcs/devices.py); the EasyPower library curves govern.",
              ha="center", fontsize=7, color="0.35")
     return fig, ax
@@ -217,10 +230,10 @@ def finish(pdf, fig, ax):
 
 # ------------------------------------------------------------------------------------------------
 # Selective coordination check (pairs in series). For each pair, the downstream device must clear
-# faster than the upstream one at every current up to the maximum fault current at the downstream
-# device's load bus. With simplified single-line curves this is a screen, not a proof: an overlap in the
-# instantaneous region of two molded-case breakers can still be selective by the manufacturer's tested
-# selectivity tables, which a real study cites.
+# faster than the upstream one (before the minimum melt, for an upstream fuse) at every current up to the
+# maximum that passes through it for a fault at its load bus. With simplified single-line curves this is a
+# screen, not a proof: an overlap in the instantaneous region of two molded-case breakers can still be selective
+# by the manufacturer's tested selectivity tables, which a real study cites.
 # ------------------------------------------------------------------------------------------------
 PAIRS = [
     # upstream, downstream, fault bus for the check, scenarios, requirement
@@ -249,16 +262,59 @@ PAIRS = [
 ]
 
 
+# Ground-fault pairs on the 480 V system: the ground-fault element of the upstream breaker against everything the
+# downstream breaker has (its phase elements, and its own ground-fault element if it has one). The delta windings of
+# T-2, T-3, TX-LS and TX-OS stop a 208 V ground fault from reaching these elements. The generator side is left out:
+# CB-G1 has ground-fault indication only.
+GF_PAIRS = [
+    ("MAIN-1", "CB-DP1", "DP-1", "good practice"),
+    ("MAIN-1", "CB-MCC1", "MCC-1", "good practice"),
+    ("MAIN-1", "CB-P1", "P-1", "good practice"),
+    ("MAIN-1", "CB-CH1", "CH-1", "good practice"),
+    ("MAIN-1", "CB-T2", "T2-PRI", "good practice"),
+    ("MAIN-1", "CB-LSN", "LS-1", "NEC 700.32"),
+    ("MAIN-1", "CB-TLS", "TLS-PRI", "NEC 700.32"),
+    ("MAIN-1", "CB-SBN", "SBP-1", "NEC 701.32"),
+    ("MAIN-1", "CB-EV1", "EV-1", "NEC 701.32, 620.62"),
+    ("MAIN-1", "CB-SEF1", "SEF-1", "NEC 701.32"),
+    ("MAIN-1", "CB-OSN", "OSP-1", "none (Art. 702)"),
+    ("MAIN-1", "CB-TOS", "TOS-PRI", "none (Art. 702)"),
+    ("CB-DP1", "CB-LP3", "LP-3", "good practice"),
+    ("CB-DP1", "CB-T3", "T3-PRI", "good practice"),
+]
+
+
+def gf_time(name, I):
+    st = DEV[name][5]
+    return st["gf_d"] + D.STD_MARGIN if st.get("gf_pu") and I >= st["gf_pu"] else math.inf
+
+
+def ground_fault_check():
+    """Range of line-to-ground current in which the upstream ground-fault element opens first."""
+    rows = []
+    for up, dn, bus, req in GF_PAIRS:
+        imax = max(SC[bus][s][1] for s in ("S1-MAX", "S2-MIN")) * 1000.0
+        st = DEV[up][5]
+        bad = [I for I in range(st["gf_pu"], int(imax) + 1, 10)
+               if gf_time(up, I) <= min(gf_time(dn, I), D.trip_time(DEV[dn], I / 1000.0))]
+        rows.append([up, dn, bus, req, st["gf_pu"], round(st["gf_d"] + D.STD_MARGIN, 2),
+                     "yes" if DEV[dn][5].get("gf_pu") else "no", round(imax / 1000.0, 2),
+                     round(bad[0] / 1000.0, 2) if bad else "", round(bad[-1] / 1000.0, 2) if bad else "",
+                     f"NOT selective: {up} opens first" if bad else "selective (hand model)"])
+    return rows
+
+
 def coord_check():
     rows = []
     for up, dn, bus, scen, req in PAIRS:
-        imax = max(SC[bus][s][0] for s in scen if s in SC.get(bus, {})) * 1000.0  # A at bus kV
+        imax = max(THROUGH[s, dn, bus] for s in scen) * 1000.0  # A at bus kV
         kvb = KV[bus]
         Is = np.logspace(1, math.log10(imax), 600)
         worst = None
         first_bad = None
         for I in Is:
-            tu = D.trip_time(DEV[up], I * kvb / dev_kv(up) / 1000.0)
+            iu = I * kvb / dev_kv(up)
+            tu = D.fuse_melt_time(iu, DEV[up][5]) if DEV[up][1] == "fuse" else D.trip_time(DEV[up], iu / 1000.0)
             td = D.trip_time(DEV[dn], I * kvb / dev_kv(dn) / 1000.0)
             if math.isinf(td):
                 continue
@@ -289,6 +345,7 @@ def settings_rows():
 
 def main():
     out_pdf = os.path.join(HERE, "PS-03_TCC_Hand_Model.pdf")
+    gf_rows = ground_fault_check()
     with PdfPages(out_pdf) as pdf:
         # 1. Medium voltage: relay, fuse, transformer
         kv = 13.2
@@ -298,7 +355,7 @@ def main():
         draw_xfmr(ax, "T-1", kv, S.UTILITY["mva_max"], shifted=True)
         draw_cable(ax, "C-1", kv)
         fault_lines(ax, "T1-PRI", kv, ("S1-MAX", "S2-MIN"))
-        fault_lines(ax, "MSG-1", kv, ("S1-MAX",), color="#c0504d")
+        fault_lines(ax, "MSG-1", kv, ("S1-MAX",), color="#c0504d", through="MAIN-1")
         finish(pdf, fig, ax)
 
         # 2. 480 V main and feeders
@@ -395,7 +452,7 @@ def main():
         finish(pdf, fig, ax)
 
         # 10. Ground fault
-        fig, ax = new_plot("TCC-10  480 V ground fault: MAIN-1 and CB-DP1 ground-fault protection", kv,
+        fig, ax = new_plot("TCC-10  480 V ground fault: MAIN-1, CB-DP1 and a feeder without ground-fault protection", kv,
                            "MAIN-1 GF 1,200 A at 0.3 s (NEC 230.95: 1,200 A max, 1 s at 3,000 A) / CB-DP1 GF (not required by NEC 215.10 Ex. 2; added so a DP-1 ground fault does not open the main) / largest feeder MCCB phase element")
         ax.plot(I_GRID, gf_curve("MAIN-1", kv), color=COLORS[0], lw=1.6, label="MAIN-1 ground fault, 1,200 A, 0.30 s band")
         if DEV["CB-DP1"][5].get("gf_pu"):
@@ -403,6 +460,9 @@ def main():
                     label=f"CB-DP1 ground fault, {DEV['CB-DP1'][5]['gf_pu']} A, {DEV['CB-DP1'][5]['gf_d']:.2f} s band")
         ax.plot(I_GRID, dev_curve("CB-LP3", kv), color=COLORS[2], lw=1.2, label=label("CB-LP3") + " (phase element)")
         ax.plot(I_GRID, dev_curve("CB-SBN", kv), color=COLORS[3], lw=1.2, label=label("CB-SBN") + " (phase element)")
+        sbn = next(r for r in gf_rows if r[1] == "CB-SBN")
+        ax.axvspan(sbn[8] * 1000, sbn[9] * 1000, color="#c0504d", alpha=0.12, lw=0,
+                   label=f"MAIN-1 opens before CB-SBN: ground faults of {sbn[8]:.1f} to {sbn[9]:.1f} kA (review comment C-16)")
         ax.plot([1200, 3000, 3000], [1000, 1.0, 0.01], color="r", lw=0.8, ls="--",
                 label="NEC 230.95(A) limit: 1,200 A max setting, 1 s max at 3,000 A")
         fault_lines(ax, "MSG-1", kv, ("S1-MAX", "S2-MIN"))
@@ -415,11 +475,16 @@ def main():
     rows = coord_check()
     with open(os.path.join(HERE, "coordination.csv"), "w", newline="") as f:
         cw = csv.writer(f)
-        cw.writerow(["upstream", "downstream", "fault_bus", "scenarios", "requirement", "max_fault_ka",
+        cw.writerow(["upstream", "downstream", "fault_bus", "scenarios", "requirement", "max_through_ka",
                      "first_overlap_ka", "min_margin_s", "result"])
         cw.writerows(rows)
-    for r in rows:
-        print(r)
+    with open(os.path.join(HERE, "coordination_ground_fault.csv"), "w", newline="") as f:
+        cw = csv.writer(f)
+        cw.writerow(["upstream", "downstream", "fault_bus", "requirement", "upstream_gf_pickup_a", "upstream_gf_clear_s",
+                     "downstream_has_gf", "max_lg_fault_ka", "overlap_from_ka", "overlap_to_ka", "result"])
+        cw.writerows(gf_rows)
+    for r in rows + gf_rows:
+        print(*r, sep=", ")
 
 
 if __name__ == "__main__":
