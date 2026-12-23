@@ -1,6 +1,6 @@
 id,section,requirement (paraphrased),answered by,status,reviewer note
 S1,1.A.1,Equipment rated for the available short-circuit current,PS-02,Met with comment,All buses tabulated against ratings; RP-1 exceeds 10 kA (comment C-1).
-S2,1.A.1,Distribution system selectively coordinated,PS-03,Met with comment,Selective on the curves except molded-case instantaneous overlaps; tested tables needed (C-4).
+S2,1.A.1,Distribution system selectively coordinated,PS-03,Partly met,"Phase faults: selective on the curves except molded-case instantaneous overlaps, where tested tables are needed (C-4). Ground faults: MAIN-1 can open before feeders that have no ground-fault protection (C-16)."
 S3,1.A.1,Arc-flash warning labels provided on electrical equipment,PS-04 labels,Met,"Label for every location, worst case of three scenarios."
 S4,1.A.3,Separate study in design and in construction phases,PS-08 scope of work,Met,Scope of work (section 3) calls for a design-phase and a construction-phase study.
 S5,1.A.4,Completed by a registered PE with 5 years of study experience,Not met: portfolio study (stated on every page),Not met,Self-directed portfolio study; the note on every page says so.
@@ -23,7 +23,7 @@ S21,2.A.1.l,"Alternate operating modes (generator, alternate source, interlocks)
 S22,2.B.1,3-phase and phase-to-ground faults for the modes giving the highest currents,PS-02,Met,Three-phase at every bus; line-to-ground on 480 V and 208 V.
 S23,2.B.2,"Contributions from all sources (utility, generator, motors)",PS-02,Met,"Utility, generator and motor contributions; VFD motors excluded with the reason (A-9)."
 S24,2.B.3,Written assumptions and summary of results,"PS-00, PS-07",Met,Sixteen numbered assumptions and an executive summary.
-S25,2.B.4,"Duty tabulated against equipment ratings, exceeded ratings identified",PS-02,Met,Duty versus rating with the X/R adjustment; failures flagged.
+S25,2.B.4,"Duty tabulated against equipment ratings, exceeded ratings identified",PS-02,Met with comment,"Duty versus rating with the X/R adjustment; failures flagged. Transfer switches: required rating stated, no switch selected (C-19)."
 S26,2.B.5,Printouts of system data and calculated currents,"PS-00, PS-07 appendix",Met,Data book PS-00 and the result tables.
 S27,2.C.1,Recommended settings for protective devices on the one-line,PS-03 settings table,Met,Settings table PS-03.
 S28,2.C.2,"Other protection (reverse power, undervoltage) evaluated where applicable",PS-03 (none applicable: no paralleling),Met,No paralleling or co-generation: reverse power not applicable. Generator ground-fault indication only.
@@ -31,8 +31,8 @@ S29,2.C.3,Balance of protection and service continuity,PS-03 discussion,Met,Sect
 S30,2.C.4,"Enough log-log TCC plots of series devices, extended to maximum fault current",PS-03,Met,Ten plots of series devices.
 S31,2.C.5,"Benchmarks: transformer damage, FLA, inrush; cable damage; motor starting; max fault; generator decrement",PS-03,Met with comment,"Damage, inrush, cable, motor and generator decrement curves; decrement uses typical constants (C-7)."
 S32,2.C.6,Currents plotted at a suitable voltage,PS-03,Met,Each plot states its reference voltage.
-S33,2.C.7,Partial one-line with each plotted device labelled,PS-03,Partly met,Plots name each device in the legend; partial one-lines come from EasyPower (C-8).
-S34,2.C.8,"Device manufacturer, model, setting ranges and recommended settings on each plot",PS-03,Met,Hand-model plots show settings but not manufacturer and model; the EasyPower library plots do.
+S33,2.C.7,Partial one-line with each plotted device labelled,PS-03,Partly met,"Plots name each device in the legend; the partial one-lines come with the EasyPower plots, which are not exported (C-8)."
+S34,2.C.8,"Device manufacturer, model, setting ranges and recommended settings on each plot",PS-03,Partly met,"Hand-model plots show settings but not manufacturer and model; the EasyPower library plots would, but they are not exported (C-8)."
 S35,2.C.9,"Settings table, new vs existing identified",PS-03,Met,All devices new.
 S36,2.C.10,"Discussion: approach, special considerations, assumptions, evaluation, NEC selective coordination (emergency, legally required standby, fire pump, elevators), recommendations",PS-03,Met,"Section 3 discussion with NEC 700.32, 701.32 and 620.62."
 S37,2.D.1,"Arc flash per latest IEEE 1584: incident energy, boundaries, label data per NFPA 70/70E",PS-04,Met,IEEE 1584-2018; label data per NFPA 70E 130.5(H).

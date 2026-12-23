@@ -1,7 +1,7 @@
 """Simplified protective-device time-current models for the hand checks (PS-06).
 
 These are generic curve shapes (IEEE C37.112 relay curves, electronic LSI trip units, thermal-magnetic
-molded-case breakers, an E-rated fuse fitted to its E-rating definition). They are good enough to check
+molded-case breakers, an E-rated fuse interpolated between known points). They are good enough to check
 EasyPower's clearing times to within a band; the EasyPower library curves govern the study.
 
 Portfolio study of a fictional system. Not a sealed engineering study.
@@ -17,9 +17,9 @@ INF = float("inf")
 
 # IEEE C37.112-2018 inverse-time constants: t = TD * (A / (M^p - 1) + B)
 C37112 = {"MI": (0.0515, 0.1140, 0.02), "VI": (19.61, 0.491, 2.0), "EI": (28.2, 0.1217, 2.0),
-          # SEL U-curves (SEL-751A instruction manual): the C37.112 shapes with A and B divided by 5,
-          # so an SEL time dial is 5 x the C37.112 dial for the same curve. U4 = extremely inverse.
-          "U3": (3.88, 0.0963, 2.0), "U4": (5.64, 0.02434, 2.0)}
+          # SEL U-curves as printed in the SEL-751A instruction manual. An SEL time dial is close to 5 x the
+          # C37.112 dial for the same shape, but the constants are SEL's own, not C37.112 divided by 5.
+          "U3": (3.88, 0.0963, 2.0), "U4": (5.67, 0.0352, 2.0)}   # very inverse, extremely inverse
 
 PCB_INST_CLEAR = 0.050    # s, LV power circuit breaker instantaneous total clearing (3 cycles)
 MCCB_INST_CLEAR = 0.025   # s, molded-case breaker instantaneous total clearing (1.5 cycles)
@@ -40,15 +40,31 @@ def relay_time(I_a, st, maint=False):
     return st["td"] * (A / (M ** p - 1) + B) + t_brk
 
 
+# Total clearing of the 150E fuse (S&C SM-5S, standard speed): amperes at 13.2 kV, seconds. The last four points are
+# the times EasyPower's library curve gave in the arc-flash runs (easypower/results: T1-SEC in S2-MIN and S1-MAX at
+# 18.994 and 21.748 kA on the 480 V side, T1-PRI in S2-MIN and S1-MAX). The first is the E-rating definition (ANSI
+# C37.46: above 100E, melts in 600 s at 220% to 264% of the rating). Between the first two points the real curve lies
+# below the straight line, so the model is on the slow side there. These points come from EasyPower, so the
+# clearing times of F-T1 in the two models are not independent of each other.
+FUSE_TOTAL_CLEAR = {150: [(396.0, 600.0), (690.7, 1.447), (790.8, 1.075), (3927.0, 0.069), (9304.0, 0.027)]}
+FUSE_CURRENT_TOL = 1.10   # total clearing is drawn at +10% in current over minimum melt (S&C, 10E to 400E)
+FUSE_ARCING_S = 0.016     # s, arcing time (about one cycle) included in total clearing
+
+
 def fuse_time(I_a, st):
-    """E-rated fuse, standard speed. Minimum melt fitted to the E-rating definition (melts at 240% of the
-    E rating in 600 s, ANSI C37.46) with a slope of 4 on log-log axes; total clearing = 1.25 x melt + 0.01 s."""
-    e = st["e"]
-    i600 = 2.4 * e
-    if I_a <= i600:
+    """Total clearing time: straight lines on log-log axes between the points above, flat beyond the last one."""
+    pts = FUSE_TOTAL_CLEAR[st["e"]]
+    if I_a < pts[0][0]:
         return INF
-    t_melt = 600.0 * (i600 / I_a) ** 4
-    return max(0.01, 1.25 * t_melt + 0.01)
+    for (i0, t0), (i1, t1) in zip(pts, pts[1:]):
+        if I_a <= i1:
+            return t0 * (I_a / i0) ** (math.log(t1 / t0) / math.log(i1 / i0))
+    return pts[-1][1]
+
+
+def fuse_melt_time(I_a, st):
+    """Minimum melting time, worked back from total clearing. A device below the fuse must clear before this."""
+    return max(0.0, fuse_time(I_a * FUSE_CURRENT_TOL, st) - FUSE_ARCING_S)
 
 
 def lvpcb_time(I_a, st, frame, maint=False):

@@ -55,7 +55,7 @@ def main():
             ha = hand_af.get((sc, "T1-SEC" if (line_side and key_bus == "MSG-1") else key_bus), {}) if not (
                 line_side and key_bus != "MSG-1") else {}
             e_ibf, e_ie, e_t = num(r["Bus Bolted Fault (kA)"]), num(r["Incident Energy (cal/cm2)"]), num(r["Arc Time (sec)"])
-            h_ibf, h_ie, h_t = num(hs.get("i3_sym_ka")), num(ha.get("ie_cal_cm2")), num(ha.get("t_used_s (2 s cap)"))
+            h_ibf, h_ie, h_t = num(hs.get("i3_sym_ka") or ha.get("ibf_ka")), num(ha.get("ie_cal_cm2")), num(ha.get("t_used_s (2 s cap)"))
             e_mom = mom.get((sc, key_bus))
             rows.append({"scenario": sc, "bus": bus, "side": "line side of main" if line_side else "", "kv": r["Arc Fault Bus kV"],
                          "ezp_ibf_ka": e_mom, "hand_ibf_ka": h_ibf, "ibf_diff_pct": pct(e_mom, h_ibf),

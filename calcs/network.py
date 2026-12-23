@@ -218,23 +218,21 @@ def short_circuit(net):
     return res
 
 
-def asym_factor(xr, eq_class, i_sym_ka, kv):
+def asym_factor(xr, eq_class, rating_ka, kv):
     """Multiplying factor to compare a calculated symmetrical current with an equipment rating tested
-    at a lower X/R (IEEE C37.13 / UL 489 / UL 1558 practice). MV equipment: none below X/R 17."""
+    at a lower X/R (IEEE C37.13 / UL 489 / UL 1558 practice). MV equipment: none below X/R 17.
+    Low voltage uses the first-peak form, as C37.13 does for unfused breakers (the rms form is for fused ones)."""
     if kv > 1.0:
         return 1.0 if xr <= 17 else math.sqrt(1 + 2 * math.exp(-2 * math.pi / xr)) / math.sqrt(1 + 2 * math.exp(-2 * math.pi / 17))
     if eq_class in ("LV-SWGR",):  # low-voltage power circuit breakers, test X/R 6.6
         txr = 6.6
-        f = math.sqrt(1 + 2 * math.exp(-2 * math.pi / xr)) / math.sqrt(1 + 2 * math.exp(-2 * math.pi / txr))
-    else:  # molded-case breakers (UL 489): test pf depends on the rating
-        if i_sym_ka > 20:
-            txr = 4.9
-        elif i_sym_ka > 10:
-            txr = 3.18
-        else:
-            txr = 1.73
-        f = (1 + math.exp(-math.pi / xr)) / (1 + math.exp(-math.pi / txr))
-    return max(1.0, f)
+    elif rating_ka > 20:  # molded-case breakers (UL 489): the test pf goes with the interrupting rating
+        txr = 4.9
+    elif rating_ka > 10:
+        txr = 3.18
+    else:
+        txr = 1.73
+    return max(1.0, (1 + math.exp(-math.pi / xr)) / (1 + math.exp(-math.pi / txr)))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -288,31 +286,19 @@ def load_flow(net, extra_loads=None, shunts=None, slack=None, slack_v=1.0, Ybus=
         mis = np.concatenate([dP[pq], dQ[pq]])
         if np.max(np.abs(mis)) < tol:
             break
-        # numerical Jacobian in (theta, |V|)
+        # exact Jacobian in (theta, |V|). A finite-difference one loses its accuracy here to rounding, because the
+        # breaker links (LINK_Z) give Ybus entries millions of times larger than the loads.
         th = np.angle(V)
         vm = np.abs(V)
-        x0 = np.concatenate([th[pq], vm[pq]])
-
-        def f(x):
-            th2 = th.copy()
-            vm2 = vm.copy()
-            th2[pq] = x[:len(pq)]
-            vm2[pq] = x[len(pq):]
-            V2 = vm2 * np.exp(1j * th2)
-            S2 = V2 * np.conj(Ybus @ V2)
-            return np.concatenate([(Pspec - S2.real)[pq], (Qspec - S2.imag)[pq]])
-
-        J = np.zeros((len(x0), len(x0)))
-        f0 = f(x0)
-        h = 1e-7
-        for c in range(len(x0)):
-            x1 = x0.copy()
-            x1[c] += h
-            J[:, c] = (f(x1) - f0) / h
-        dx = np.linalg.solve(J, -f0)
-        x0 = x0 + dx
-        th[pq] = x0[:len(pq)]
-        vm[pq] = x0[len(pq):]
+        dVm = np.diag(V / vm)
+        I = np.diag(Ybus @ V)
+        dS_dth = 1j * np.diag(V) @ np.conj(I - Ybus @ np.diag(V))
+        dS_dvm = np.diag(V) @ np.conj(Ybus @ dVm) + np.conj(I) @ dVm
+        k = np.ix_(pq, pq)
+        J = np.block([[dS_dth.real[k], dS_dvm.real[k]], [dS_dth.imag[k], dS_dvm.imag[k]]])
+        dx = np.linalg.solve(J, mis)
+        th[pq] += dx[:len(pq)]
+        vm[pq] += dx[len(pq):]
         V = vm * np.exp(1j * th)
     else:
         raise RuntimeError("load flow did not converge")

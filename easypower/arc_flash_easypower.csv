@@ -71,6 +71,7 @@ S3-GEN,EDP-1,"Emergency/standby switchboard, 800 A",0.48,3.297,2.325,EasyPower,n
 S3-GEN,EV-1,Elevator EV-1 disconnect (40 hp),0.48,3.538,2.505,EasyPower,CB-EV1,0.018,0.018,VCB,32,457.2,0.1,4
 S3-GEN,EV-2,Elevator EV-2 disconnect (40 hp),0.48,3.538,2.505,EasyPower,CB-EV2,0.018,0.018,VCB,32,457.2,0.1,4
 S3-GEN,G-1,Generator G-1 output breaker enclosure,0.48,3.33,2.35,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,609.6,7.1,72.7
+S3-GEN,G1-TERM,G-1 generator terminals (line side of CB-G1),0.48,3.33,2.35,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,32,457.2,11.2,72.7
 S3-GEN,LS-1,"Life-safety panel 480Y/277 V, 225 A (fed by ATS-LS, 150 A)",0.48,5.03,3.723,EasyPower,CB-LSE,0.016,0.016,VCB,25,457.2,0.1,4.4
 S3-GEN,LS-2,"Life-safety panel 208Y/120 V, 100 A",0.208,1.76,0.69,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,2.9,31.2
 S3-GEN,OSP-1,"Optional standby panel 480 V, 400 A (fed by ATS-OS)",0.48,3.252,2.353,EasyPower,none within 2 s (2 s cap),2.0,2.0,VCB,25,457.2,10.3,69.1

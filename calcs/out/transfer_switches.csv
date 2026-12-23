@@ -1,0 +1,7 @@
+ats,amps,nec_article,side,source_bus,scenario,i3_sym_ka,ilg_sym_ka,ezp_i3_sym_ka,xr,duty_ka_adj,upstream_device,min_wcr_ka
+ATS-LS,150,700 (emergency),normal,MSG-1,S1-MAX,17.46,12.0,18.82,0.92,18.82,CB-LSN 150 A MCCB,22
+ATS-LS,150,700 (emergency),emergency,EDP-1,S3-GEN,5.03,5.62,5.03,5.31,7.51,CB-LSE 150 A MCCB,10
+ATS-SB,400,701 (legally required standby),normal,MSG-1,S1-MAX,27.54,22.1,29.21,1.87,29.21,CB-SBN 400 A MCCB,30
+ATS-SB,400,701 (legally required standby),emergency,EDP-1,S3-GEN,5.16,5.91,5.13,7.41,8.41,CB-SBE 400 A MCCB,10
+ATS-OS,400,702 (optional standby),normal,MSG-1,S1-MAX,26.57,20.99,28.16,1.77,28.16,CB-OSN 400 A MCCB,30
+ATS-OS,400,702 (optional standby),emergency,EDP-1,S3-GEN,5.11,5.83,5.1,6.96,8.21,CB-OSE 400 A MCCB,10
