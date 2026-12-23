@@ -245,12 +245,12 @@ DEVICES = [
     ("CB-LP2", "mccb",   "DP-1",        "LP-2",    225,  {"inst_x": 10}),
     ("CB-LP3", "mccb",   "DP-1",        "LP-3",    225,  {"inst_x": 10}),
     ("CB-T3",  "mccb",   "DP-1",        "T3-PRI",  175,  {"inst_x": 10}),
-    ("MAIN-DP2","mccb",  "T2-SEC",      "DP-2",    1000, {"inst_x": 5}),    # arc flash: was 8x (20.8 cal/cm2 at DP-2)
+    ("MAIN-DP2","mccb",  "T2-SEC",      "DP-2",    1000, {"inst_x": 5}),    # arc flash: was 8x (31.3 cal/cm2 at DP-2, no trip within 2 s)
     ("CB-RP1", "mccb",   "DP-2",        "RP-1",    225,  {"inst_x": 10}),
     ("CB-RP2", "mccb",   "DP-2",        "RP-2",    225,  {"inst_x": 10}),
     ("CB-RP3", "mccb",   "DP-2",        "RP-3",    225,  {"inst_x": 10}),
     ("CB-RP4", "mccb",   "DP-2",        "RP-4",    225,  {"inst_x": 10}),
-    ("MAIN-LAB1","mccb", "T3-SEC",      "LAB-1",   400,  {"inst_x": 5}),    # arc flash: was 10x (8.8 cal/cm2 at LAB-1)
+    ("MAIN-LAB1","mccb", "T3-SEC",      "LAB-1",   400,  {"inst_x": 5}),    # arc flash: was 10x (13.2 cal/cm2 at LAB-1, no trip within 2 s)
     ("CB-G1",  "lvpcb",  "G-1",         "G-1",     800,  {"ltpu": 1.0, "ltd": 12, "stpu": 5.0, "std": 0.2, "inst": None,
                                                           "ermx": 1.5}),   # STPU equals the 400 A feeder MCCB inst (4,000 A); the 0.2 s delay gives the selectivity (NEC 700.32/701.32); ERMS for arc flash
     ("CB-LSE", "mccb",   "EDP-1",       "ATS-LS:E", 150, {"inst_x": 10}),

@@ -195,7 +195,7 @@ def build_story():
     utility, generator = sbp["S1-MAX"], sbp["S3-GEN"]
     bullets = [
         f"<b>Equipment duty.</b> At MSG-1 on maximum utility power, the three phase symmetrical current is "
-        f"{fault['i3_sym_ka']} kA (about {adjusted_three_phase:.2f} kA adjusted). The line to ground fault "
+        f"{fault['i3_sym_ka']} kA (about {adjusted_three_phase:.1f} kA adjusted). The line to ground fault "
         f"governs at {fault['ilg_sym_ka']} kA symmetrical and {float(fault['duty_ka_adj']):.2f} kA adjusted "
         f"(X/R {fault['xr']}). That leaves no margin on a 42 kA rating, so the study specifies 65 kA gear for the 480 V distribution. "
         + ("Every other bus is within its rating except: " + "; ".join(
@@ -205,7 +205,7 @@ def build_story():
         + "Two buses pass with little margin, both at 96% of their rating in EasyPower: TOS-PRI (21.0 kA on 22 kA) and RP-2 "
         "(9.6 kA on 10 kA). The transfer switches need a withstand and closing rating of at least "
         + ", ".join(f"{max(int(r['min_wcr_ka']) for r in ats if r['ats'] == a)} kA ({a})" for a in dict.fromkeys(r["ats"] for r in ats))
-        + " with the breaker ahead of them.",
+        + " with the breaker ahead of them. At ATS-SB and ATS-OS that is 97% and 94% used, so specify 35 or 42 kA there.",
         f"<b>Coordination.</b> 52-F is set above the T-1 fuses (SEL-751A, pickup 600 A, U4 extremely inverse, TD 5, instantaneous 4,000 A); "
         "CB-G1's short-time element (4,000 A) is delayed 0.2 s behind the EDP-1 feeder instantaneous trips, which have the same "
         f"pickup. For phase faults, of {len(req)} pairs that NEC 700.32, 701.32 and 620.62 require to coordinate selectively, "
@@ -293,7 +293,9 @@ def build_story():
         Paragraph("A transfer switch must withstand the fault current until the breaker ahead of it clears, and may close into "
                   "the fault (UL 1008). No switch model is selected in this study, so the table gives the duty at each side and "
                   "the smallest common rating step that covers it, in the hand model and in EasyPower. The switch's rating is the "
-                  "one its manufacturer gives for the specific upstream breaker, and it must cover the higher of the two sides.", B),
+                  "one its manufacturer gives for the specific upstream breaker, and it must cover the higher of the two sides. "
+                  "30 kA is the minimum for ATS-SB (29.2 kA, 97%) and ATS-OS (28.2 kA, 94%); 35 or 42 kA is recommended, so that a "
+                  "small change in the source or the cable length does not use up the margin.", B),
         table(["ATS", "A", "NEC article", "Side", "Scenario", "3-ph kA", "L-G kA", "EasyPower 3-ph kA", "Duty kA",
                "Upstream breaker", "Rating needed kA"],
               [[r["ats"], r["amps"], r["nec_article"], r["side"], r["scenario"], r["i3_sym_ka"], r["ilg_sym_ka"],
@@ -359,7 +361,14 @@ def build_story():
     s.append(Paragraph(
         "<b>T-1 fuses.</b> F-T1 is drawn through the clearing times of EasyPower's library curve. MAIN-1 clears a bolted fault at "
         "MSG-1 only about 0.01 s before the fuses start to melt, so this pair must be confirmed on the manufacturer's curves. The "
-        "52-F pickup of 600 A has room to come down to about 450 A (C-20).", B))
+        "52-F pickup of 600 A has room to come down to about 450 A (C-20). Above 4,000 A the instantaneous element of 52-F decides in "
+        "about one cycle, before the fuse has cleared, so both open. No other load is lost, because 52-F feeds only T-1.", B))
+    s.append(Paragraph(
+        "<b>T-1 damage curve.</b> On TCC-01 the fuses are faster than T-1's damage curve above about 510 A at 13.2 kV, and above about "
+        "650 A for a secondary line-to-ground fault. That covers every bolted and arcing fault calculated on the secondary "
+        "(690 to 1,320 A through T-1). Below that the drawn fuse curve is a straight line between the "
+        "E-rating point and EasyPower's first point, which is slower than the real fuse; the manufacturer's curve has to show "
+        "whether the fuses protect T-1 there (C-20).", B))
     s.append(Paragraph("[TCC-01 to TCC-10 follow.]", SM))
     s.append(PageBreak())
     tcc_marker = len(s)

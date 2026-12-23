@@ -95,7 +95,7 @@ COMMENTS = [
     ("C-1", "PS-02, RP-1", "RP-1 duty 10.6 kA adjusted (10.5 kA symmetrical, 11.1 kA in EasyPower) exceeds its 10 kA rating (NEC 110.9). Provide a higher rating or a tested series combination.",
      "Recommend 22 kA (or 14 kA fully rated) for RP-1; series rating not used.", "Open: design change"),
     ("C-2", "PS-02, MSG-1", "MSG-1 line to ground adjusted duty is 41.95 kA, at the limit of 42 kA equipment. Confirm 65 kA equipment and the X/R basis.",
-     "Three phase duty is 41.51 kA adjusted. The line to ground case governs; 65 kA specified for MSG-1, DP-1, MCC-1, CH-1. X/R basis: test X/R 6.6 and the first-peak form of IEEE C37.13 for unfused breakers.", "Closed"),
+     "Three phase duty is 41.5 kA adjusted. The line to ground case governs; 65 kA specified for MSG-1, DP-1, MCC-1, CH-1. X/R basis: test X/R 6.6 and the first-peak form of IEEE C37.13 for unfused breakers.", "Closed"),
     ("C-3", "PS-04, T1-SEC", "MSG-1 main line side is above 40 cal/cm2 because only the 13.2 kV devices see it. What is the plan?",
      "Arc-flash relay AFR-MSG1 trips 52-F (6.4 cal/cm2 at 18 in in maintenance mode, the same distance as the normal value); until installed, de-energized work only. DANGER label.", "Closed with action"),
     ("C-4", "PS-03, 3.3", "Five emergency/standby pairs overlap in the molded-case instantaneous region. NEC 700.32 and 701.32 need proof.",
@@ -129,9 +129,9 @@ COMMENTS = [
     ("C-18", "PS-04, G1-TERM", "EasyPower calculates 11.2 cal/cm2 at the generator terminals, but the study had no label there.",
      "The export script had dropped the location. It now has a label and a mitigation line. CB-G1 is on the load side, so no setting helps: shut G-1 down and lock it out before opening the compartment.", "Closed"),
     ("C-19", "PS-02, transfer switches", "The duty tables leave out ATS-LS, ATS-SB and ATS-OS. A transfer switch must withstand the fault and may close into it (UL 1008).",
-     "Added to PS-07 section 2: at least 22 kA for ATS-LS and 30 kA for ATS-SB and ATS-OS. The rating must come from the manufacturer for the specific upstream breaker.", "Open: equipment selection"),
-    ("C-20", "PS-03, 52-F / F-T1 / MAIN-1", "With the T-1 fuse curve corrected to EasyPower's library times, is the 600 A pickup of 52-F still needed, and does MAIN-1 still clear before the fuses?",
-     "The old fuse curve was up to 40 times too slow near 700 A. On the corrected curve 450 A would also stay above the fuses and would clear LIS-1 on the weak source in 0.64 s instead of 0.95 s; the setting is left at 600 A until EasyPower is run with a new one. MAIN-1 clears a bolted fault at MSG-1 only about 0.01 s before the fuses start to melt: confirm on the manufacturer's curves.", "Open: next EasyPower run"),
+     "Added to PS-07 section 2: at least 22 kA for ATS-LS and 30 kA for ATS-SB and ATS-OS. 30 kA leaves 3% (ATS-SB, 29.2 kA) and 6% (ATS-OS, 28.2 kA), so 35 or 42 kA is recommended there. The rating must come from the manufacturer for the specific upstream breaker.", "Open: equipment selection"),
+    ("C-20", "PS-03, 52-F / F-T1 / MAIN-1", "With the T-1 fuse curve corrected to EasyPower's library times, is the 600 A pickup of 52-F still needed, does MAIN-1 still clear before the fuses, and do the fuses protect T-1?",
+     "The old fuse curve was up to 40 times too slow near 700 A. On the corrected curve 450 A would also stay above the fuses and would clear LIS-1 on the weak source in 0.64 s instead of 0.95 s; the setting is left at 600 A until EasyPower is run with a new one. MAIN-1 clears a bolted fault at MSG-1 only about 0.01 s before the fuses start to melt: confirm on the manufacturer's curves. The fuses are faster than T-1's damage curve above about 510 A (650 A for a secondary line to ground fault), which covers the secondary faults calculated in the study (690 to 1,320 A). The lower part of the drawn curve is a straight line, slower than the real fuse, and needs the manufacturer's curve. Above 4,000 A 52-F opens together with the fuses; it feeds only T-1, so nothing more is lost.", "Open: next EasyPower run and fuse curve"),
 ]
 
 SCOPE = [

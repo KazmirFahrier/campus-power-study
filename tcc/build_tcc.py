@@ -114,6 +114,15 @@ def xfmr_damage(name, kv_ref, source_mva=None):
     return pu * fla, t, cat, fla
 
 
+def fuse_above_damage(fuse, xfmr, shift=1.0):
+    """Highest current (A at the fuse) at which the fuse curve is still above the transformer's damage curve, or None.
+    shift=0.58 is the damage curve moved for a secondary line-to-ground fault on a delta-wye unit."""
+    I, t, _, _ = xfmr_damage(xfmr, dev_kv(fuse), S.UTILITY["mva_max"])
+    bad = [i for i in range(int(I[0] * shift), int(I[-1] * shift))
+           if D.fuse_time(i, DEV[fuse][5]) > np.interp(i, I * shift, t) and D.fuse_time(i, DEV[fuse][5]) < math.inf]
+    return bad[-1] if bad else None
+
+
 def inrush_point(name, kv_ref):
     kva = XF[name][3]
     fla = kva / (math.sqrt(3) * kv_ref)
@@ -230,10 +239,12 @@ def finish(pdf, fig, ax):
 
 # ------------------------------------------------------------------------------------------------
 # Selective coordination check (pairs in series). For each pair, the downstream device must clear
-# faster than the upstream one (before the minimum melt, for an upstream fuse) at every current up to the
-# maximum that passes through it for a fault at its load bus. With simplified single-line curves this is a
-# screen, not a proof: an overlap in the instantaneous region of two molded-case breakers can still be selective
-# by the manufacturer's tested selectivity tables, which a real study cites.
+# faster than the upstream one at every current up to the maximum that passes through the downstream device for a
+# fault at its load bus. An upstream fuse counts from its minimum melt. An upstream relay counts from the moment it
+# decides: once it has sent the trip signal its breaker opens, so the breaker's opening time is not margin. With
+# simplified single-line curves this is a screen, not a proof: an overlap in the instantaneous region of two
+# molded-case breakers can still be selective by the manufacturer's tested selectivity tables, which a real study
+# cites.
 # ------------------------------------------------------------------------------------------------
 PAIRS = [
     # upstream, downstream, fault bus for the check, scenarios, requirement
@@ -314,7 +325,12 @@ def coord_check():
         first_bad = None
         for I in Is:
             iu = I * kvb / dev_kv(up)
-            tu = D.fuse_melt_time(iu, DEV[up][5]) if DEV[up][1] == "fuse" else D.trip_time(DEV[up], iu / 1000.0)
+            if DEV[up][1] == "fuse":
+                tu = D.fuse_melt_time(iu, DEV[up][5])
+            else:
+                tu = D.trip_time(DEV[up], iu / 1000.0)
+                if DEV[up][1] == "relay":
+                    tu -= DEV[up][5]["breaker_cycles"] / 60.0
             td = D.trip_time(DEV[dn], I * kvb / dev_kv(dn) / 1000.0)
             if math.isinf(td):
                 continue
@@ -325,6 +341,8 @@ def coord_check():
                 first_bad = I
         if first_bad is None:
             res = "selective (hand model)"
+        elif DEV[up][1] == "relay" and first_bad >= DEV[up][5]["inst_a"]:
+            res = f"overlap above {DEV[up][5]['inst_a'] / 1000.0:g} kA: {up}'s instantaneous element trips before {dn} clears"
         else:
             both_inst = (worst[2] <= D.PCB_INST_CLEAR + 1e-9) and (worst[3] <= D.PCB_INST_CLEAR + 1e-9)
             res = ("overlap in the instantaneous region: needs the manufacturer's selectivity table"
@@ -349,8 +367,11 @@ def main():
     with PdfPages(out_pdf) as pdf:
         # 1. Medium voltage: relay, fuse, transformer
         kv = 13.2
+        lo, lo_lg = fuse_above_damage("F-T1", "T-1"), fuse_above_damage("F-T1", "T-1", 0.58)
         fig, ax = new_plot("TCC-01  13.2 kV: 52-F relay, F-T1 fuse, T-1 and MAIN-1", kv,
-                           "Campus feeder 52-F (50/51) / LIS-1 150E fuses / T-1 2,000 kVA 5.75% / MSG-1 main referred to 13.2 kV")
+                           "Campus feeder 52-F (50/51) / LIS-1 150E fuses / T-1 2,000 kVA 5.75% / MSG-1 main referred to 13.2 kV. "
+                           f"F-T1 is below T-1's damage curve above {lo:,} A ({lo_lg:,} A for the x 0.58 curve). The fuse curve from "
+                           "396 to 691 A is a straight line between two known points and slower than the real fuse (C-20).")
         draw_devices(ax, ["52-F", "F-T1", "MAIN-1"], kv)
         draw_xfmr(ax, "T-1", kv, S.UTILITY["mva_max"], shifted=True)
         draw_cable(ax, "C-1", kv)

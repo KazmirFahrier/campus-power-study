@@ -1,5 +1,5 @@
 upstream,downstream,fault_bus,scenarios,requirement,max_through_ka,first_overlap_ka,min_margin_s,result
-52-F,F-T1,T1-PRI,S1-MAX/S2-MIN,good practice,9.96,,0.032,selective (hand model)
+52-F,F-T1,T1-PRI,S1-MAX/S2-MIN,good practice,9.96,4.01,-0.051,overlap above 4 kA: 52-F's instantaneous element trips before F-T1 clears
 F-T1,MAIN-1,MSG-1,S1-MAX/S2-MIN,good practice,36.3,,0.013,selective (hand model)
 MAIN-1,CB-DP1,DP-1,S1-MAX/S2-MIN,good practice,35.76,,0.1,selective (hand model)
 MAIN-1,CB-MCC1,MCC-1,S1-MAX/S2-MIN,good practice,28.18,,0.1,selective (hand model)

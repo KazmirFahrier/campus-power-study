@@ -28,7 +28,7 @@ EasyPower was not run again. Its results, settings and scenario files are unchan
 |---|---|---|---|
 | 1 | Generator terminals | `ep_to_hand.py` kept only the bus names it knew and dropped G1-TERM (11.2 cal/cm2, no device can clear it) without a message. | Location added to one shared list in `model/system.py`; label, mitigation line and comment C-18 added; the script warns about unknown buses and `build_labels.py` stops if a location has no label. |
 | 2 | Maintenance-mode values | The table and labels took the maintenance value of the scenario that is worst in normal mode. At LIS-1, SBP-1 and OSP-1 another scenario is higher with the switch on. T1-SEC mixed 18 in (normal) with 24 in (maintenance). | Highest value over all scenarios, at the same distance: T1-SEC 6.36 (was 3.39), LIS-1 1.15 (was 0.51), SBP-1 1.23 and OSP-1 1.19 (were 0.27). Blank where maintenance mode changes nothing. All stay below 8 cal/cm2. |
-| 3 | 150E fuse curve | One slope from the E-rating definition: 40 times too slow near 700 A. It put the fuse above T-1's damage curve on TCC-01 and was the reason for raising 52-F to 600 A. | Curve through EasyPower's four clearing times. The 52-F setting is unchanged; 450 A is noted as possible (C-20). MAIN-1 to F-T1 margin found to be thin (C-20). |
+| 3 | 150E fuse curve | One slope from the E-rating definition: 40 times too slow near 700 A. It put the whole fuse curve above T-1's damage curve on TCC-01 and was the reason for raising 52-F to 600 A. | Curve through EasyPower's four clearing times. It is below the damage curve above about 510 A; see item 1 of the next section for the part below that. The 52-F setting is unchanged; 450 A is noted as possible (C-20). MAIN-1 to F-T1 margin found to be thin (C-20). |
 | 4 | Ground-fault coordination | Only phase faults were screened. Feeders without ground-fault protection can let MAIN-1 open first. | New check and table (`tcc/coordination_ground_fault.csv`), TCC-10, PS-07 section 3.2, comment C-16. S2 changed to Partly met. |
 | 5 | Generator faults | The text said CB-G1's pickup is above the feeder trips. Both are 4,000 A, and G-1's current falls below that in about 0.01 s. | Text corrected; comment C-17 with recommended devices. |
 | 6 | SEL U4 constants | C37.112 constants divided by 5 (5.64, 0.02434) instead of SEL's (5.67, 0.0352). | Corrected. LIS-1 in S2-MIN 0.95 s against 0.96 s in EasyPower. |
@@ -42,3 +42,16 @@ EasyPower was not run again. Its results, settings and scenario files are unchan
 | 14 | Stale statements | A-5 (taps), C-9 (G-1 and EDP-1 are below 8), S34 and C-8 (EasyPower plots are not exported), the County software sentence, the IEEE 1584 clause for the 2 s cap, two locations at 96% of rating not mentioned. | Corrected. |
 
 Still open, because each needs a new EasyPower run or a design decision: values after the 208 V mitigation (C-13), EasyPower TCC plots (C-8), ground-fault elements on the feeders (C-16), generator feeder protection (C-17), the 52-F pickup (C-20).
+
+## 2026-12-22: check of the corrected version
+
+EasyPower was not run again. No fault current, clearing time, energy or label value changes.
+
+| # | Item | Finding | Action |
+|---|---|---|---|
+| 1 | F-T1 and T-1's damage curve | The corrected fuse curve is still above the damage curve from 396 A to about 510 A, and to about 650 A for the curve shifted for a secondary line-to-ground fault. That part is a straight line between the E-rating point and EasyPower's first point, slower than the real fuse. The secondary faults calculated in the study (690 to 1,320 A through T-1) are above it. | Stated on TCC-01, in PS-07 section 3.3 and in C-20. The part below needs the manufacturer's curve. |
+| 2 | 52-F over F-T1 | The 0.032 s margin was the opening time of 52-F's breaker. Its instantaneous element decides in about one cycle, before the fuse has cleared, so above 4,000 A both open. | The check counts an upstream relay from its decision. `tcc/coordination.csv` now shows an overlap above 4 kA. No setting changes: 52-F feeds only T-1. |
+| 3 | Transfer switches | 30 kA is the smallest step that covers ATS-SB (29.2 kA, 97%) and ATS-OS (28.2 kA, 94%), without margin. | 35 or 42 kA recommended (PS-07 section 2, C-19). |
+| 4 | Old values in `model/system.py` | The comments on MAIN-DP2 and MAIN-LAB1 gave the energies before the setting change with the old shallow enclosure (20.8 and 8.8 cal/cm2). | Recalculated with the present enclosure: 31.3 and 13.2 cal/cm2. |
+| 5 | Three phase duty at MSG-1 | 41.51 kA in PS-07 and C-2 came from rounded factors; the unrounded value is 41.53 kA. | Given as 41.5 kA. |
+| 6 | Dates | PS-04, PS-07 and PS-08 were dated 2026-12-23 because they were built on a computer set to UTC. | Rebuilt with the New York date. |
